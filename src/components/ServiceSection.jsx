@@ -16,12 +16,7 @@ export default function ServiceSection({
       borderTop: '1px solid rgba(255,255,255,0.05)'
     }}>
       <div className="container">
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: '1fr 1.2fr',
-          gap: '4rem',
-          alignItems: 'center'
-        }}>
+        <div className="responsive-split-grid">
           {/* Image Column inside Architectural Golden Frame */}
           <motion.div
             initial={{ opacity: 0, x: reverse ? 30 : -30 }}
@@ -30,7 +25,7 @@ export default function ServiceSection({
             viewport={{ once: true, margin: '-100px' }}
             style={{ 
               order: reverse ? 2 : 1,
-              height: '700px',
+              height: 'clamp(340px, 48vh, 680px)',
               position: 'relative'
             }}
           >
@@ -77,30 +72,26 @@ export default function ServiceSection({
               </div>
               <h2 style={{
                 fontFamily: 'var(--font-heading)',
-                fontSize: 'clamp(2.5rem, 4vw, 3.5rem)',
+                fontSize: 'clamp(2.2rem, 3.8vw, 3.5rem)',
                 fontWeight: 700,
                 color: '#ffffff',
-                marginBottom: '1.5rem',
+                marginBottom: '1.25rem',
                 lineHeight: 1.1
               }}>
                 {title}
               </h2>
               <p style={{
                 color: '#e0e0e0',
-                fontSize: '1.1rem',
+                fontSize: '1.05rem',
                 lineHeight: 1.6,
-                marginBottom: '3rem',
+                marginBottom: '2.5rem',
                 maxWidth: '600px'
               }}>
                 {description}
               </p>
             </motion.div>
 
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: '1.25rem'
-            }}>
+            <div className="responsive-cards-2col">
               {children}
             </div>
 

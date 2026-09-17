@@ -53,11 +53,7 @@ export default function About() {
       {/* Stats */}
       <section style={{ padding: '0', marginTop: '-2.5rem', position: 'relative', zIndex: 2 }}>
         <div className="container">
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
-            gap: '1.5rem',
-          }}>
+          <div className="responsive-stats-grid">
             <StatCard number="16+" label="Years of Experience" icon={<Calendar size={20} />} />
             <StatCard number="12" label="Dedicated Employees" icon={<Users size={20} />} />
             <StatCard number="2016" label="Year Established" icon={<Award size={20} />} />
@@ -68,7 +64,7 @@ export default function About() {
       {/* Mission & Vision */}
       <section className="section-padding">
         <div className="container">
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4rem', alignItems: 'start' }}>
+          <div className="responsive-split-grid">
             <div>
               <motion.div {...fadeUp(0)}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
@@ -133,7 +129,7 @@ export default function About() {
             <span className="section-label"><Heart size={14} /> What We Stand For</span>
             <h2>Our Core <span className="text-gradient">Values</span></h2>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '1.25rem' }}>
+          <div className="responsive-values-grid">
             {[
               { title: 'Quality', desc: 'Excellence in every frame we build.' },
               { title: 'Integrity', desc: 'Honest and transparent practices.' },

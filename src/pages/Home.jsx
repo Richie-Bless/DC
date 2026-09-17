@@ -67,21 +67,13 @@ export default function Home() {
           zIndex: 1,
         }} />
 
-        <div style={{
-          width: '100%',
-          maxWidth: '1750px',
-          margin: '0 auto',
-          padding: '0 clamp(2rem, 5vw, 5.5rem)',
-          display: 'grid',
-          gridTemplateColumns: '1.15fr 1fr',
-          gap: 'clamp(2.5rem, 5vw, 5.5rem)',
-          alignItems: 'center',
+        <div className="container responsive-hero-grid" style={{
           position: 'relative',
           zIndex: 2,
         }}>
           
           {/* Left Text */}
-          <div style={{ paddingRight: 'clamp(1rem, 3vw, 2.5rem)' }}>
+          <div style={{ paddingRight: 'clamp(0rem, 2vw, 2.5rem)' }}>
             <div style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -103,7 +95,7 @@ export default function Home() {
             
             <h1 style={{
               fontFamily: 'var(--font-heading)',
-              fontSize: 'clamp(3rem, 4.8vw, 4.8rem)',
+              fontSize: 'clamp(2.4rem, 4.8vw, 4.8rem)',
               lineHeight: 1.08,
               fontWeight: 700,
               marginBottom: '1.5rem',
@@ -115,15 +107,15 @@ export default function Home() {
             
             <p style={{
               color: 'rgba(255, 255, 255, 0.72)',
-              fontSize: 'clamp(1.05rem, 1.2vw, 1.2rem)',
+              fontSize: 'clamp(1rem, 1.2vw, 1.2rem)',
               lineHeight: 1.75,
-              marginBottom: '2.8rem',
+              marginBottom: '2.5rem',
               maxWidth: '620px',
             }}>
               To provide exceptional aluminum solutions with unparalleled quality and customer satisfaction. From elegant doors and windows to bold structural facades, DC Aluminum Ventures crafts every frame with durability, beauty and precision.
             </p>
             
-            <div style={{ display: 'flex', gap: '1.25rem', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
               <Link to="/products" className="btn-primary" style={{ padding: '0.9rem 2.1rem', fontSize: '0.98rem', borderRadius: '6px', fontWeight: 600 }}>
                 Explore Our Work <ArrowRight size={18} />
               </Link>
@@ -133,17 +125,8 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Right Floating Staggered Glass Cards (Showcase Animated Cards) */}
-          <div style={{
-            position: 'relative',
-            height: '78vh',
-            minHeight: '620px',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            alignItems: 'flex-end',
-            gap: '1.6rem',
-          }}>
+          {/* Right Floating Staggered Glass Cards (Responsive for Mobile & Desktop) */}
+          <div className="hero-cards-wrapper">
             {/* Card 1: Structural Glazing (Top Right) */}
             <motion.div
               initial={{ opacity: 0, x: 35 }}

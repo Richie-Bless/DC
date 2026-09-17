@@ -95,7 +95,7 @@ export default function Sustainability() {
             }}>Green</span></h2>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+          <div className="responsive-cards-2col" style={{ gap: '1.5rem' }}>
             {[
               { title: 'Scrap Recycling', desc: 'All aluminum offcuts and scrap from our workshop are collected and sent for recycling, keeping them out of landfills.' },
               { title: 'Responsible Sourcing', desc: 'We partner with suppliers who share our commitment to environmentally responsible manufacturing.' },

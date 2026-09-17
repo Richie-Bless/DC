@@ -276,11 +276,167 @@ img {
 .gold-corner-bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
 .gold-corner-br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
 
-/* ───── Responsive ───── */
+/* ───── Responsive Layout Utilities ───── */
+.responsive-hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: clamp(2.5rem, 5vw, 5.5rem);
+  align-items: center;
+}
+
+.responsive-split-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.responsive-cards-2col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.responsive-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.responsive-values-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1.25rem;
+}
+
+/* ───── 3D Story Responsive Containers ───── */
+.story-narrative-dock {
+  position: absolute;
+  left: clamp(1.5rem, 5vw, 4.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  max-width: 420px;
+  width: 90%;
+  pointer-events: auto;
+}
+
+.story-specs-dock {
+  position: absolute;
+  right: clamp(1.5rem, 4vw, 4rem);
+  bottom: 26px;
+  z-index: 35;
+  pointer-events: auto;
+  max-width: 380px;
+  width: 90%;
+}
+
+.story-controls-dock {
+  position: absolute;
+  bottom: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  pointer-events: auto;
+}
+
+.hero-cards-wrapper {
+  position: relative;
+  height: 78vh;
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 1.6rem;
+}
+
+/* ───── Responsive Breakpoints & Mobile Polish ───── */
+@media (max-width: 1024px) {
+  .hero-cards-wrapper {
+    height: auto;
+    min-height: auto;
+    align-items: center;
+    width: 100%;
+    margin-top: 1.5rem;
+  }
+  .hero-cards-wrapper > div {
+    width: 100% !important;
+    max-width: 480px !important;
+  }
+  .responsive-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+  .responsive-split-grid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+  .responsive-values-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 @media (max-width: 768px) {
   .container { padding: 0 1.25rem; }
   .section-padding { padding: 4rem 0; }
   .desktop-nav { display: none !important; }
   .mobile-toggle { display: flex !important; }
+
+  .responsive-cards-2col {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .responsive-stats-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .responsive-values-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  /* 3D Story on Mobile */
+  .story-narrative-dock {
+    left: 1rem !important;
+    right: 1rem !important;
+    top: 75px !important;
+    transform: none !important;
+    max-width: 100% !important;
+    width: auto !important;
+  }
+  .story-narrative-card {
+    padding: 1.25rem 1.4rem !important;
+    border-radius: 18px !important;
+  }
+  .story-narrative-card h3 {
+    font-size: 1.3rem !important;
+    margin-bottom: 0.5rem !important;
+  }
+  .story-narrative-card p {
+    font-size: 0.85rem !important;
+    line-height: 1.5 !important;
+    margin-bottom: 0.9rem !important;
+  }
+  .story-specs-dock {
+    display: none !important; /* Conceal secondary floating specs on mobile to keep aperture visible */
+  }
+  .story-controls-dock {
+    bottom: 16px !important;
+    width: 92% !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    gap: 0.5rem !important;
+  }
 }
+
+@media (max-width: 480px) {
+  .btn-primary, .btn-outline {
+    width: 100%;
+  }
+}
+
 

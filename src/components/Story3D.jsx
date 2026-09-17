@@ -952,6 +952,7 @@ export default function Story3D() {
         <div style={{ position: 'absolute', inset: 0, zIndex: 10 }}>
           <Canvas
             camera={{ position: [0.65, 0, 4.8], fov: 45 }}
+            dpr={[1, 1.75]}
             style={{ width: '100%', height: '100%', background: '#07070a' }}
             gl={{
               antialias: true,
@@ -968,21 +969,11 @@ export default function Story3D() {
           </Canvas>
         </div>
 
-        {/* ─── Fixed Left Narrative Dock (Consistent Orientation & No Jumping) ─── */}
-        <div
-          style={{
-            position: 'absolute',
-            left: 'clamp(1.5rem, 5vw, 4.5rem)',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            zIndex: 30,
-            maxWidth: '420px',
-            width: '90%',
-            pointerEvents: 'auto',
-          }}
-        >
+        {/* ─── Fixed Left Narrative Dock (Responsive for Mobile & Desktop) ─── */}
+        <div className="story-narrative-dock">
           {/* Glassmorphism Narrative Card */}
           <div
+            className="story-narrative-card"
             style={{
               padding: '2.4rem 2.6rem',
               borderRadius: '24px',
@@ -1242,18 +1233,8 @@ export default function Story3D() {
           </button>
         </div>
 
-        {/* ─── Lower Right Architectural Engineering Detail Card ─── */}
-        <div
-          style={{
-            position: 'absolute',
-            right: 'clamp(1.5rem, 5vw, 4.5rem)',
-            bottom: '26px',
-            zIndex: 35,
-            pointerEvents: 'auto',
-            maxWidth: '380px',
-            width: '90%',
-          }}
-        >
+        {/* ─── Lower Right Architectural Engineering Detail Card (Responsive) ─── */}
+        <div className="story-specs-dock">
           <div
             style={{
               padding: '1.3rem 1.6rem',

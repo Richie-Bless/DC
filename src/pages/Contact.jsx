@@ -120,15 +120,7 @@ export default function Contact() {
           zIndex: 1,
         }} />
 
-        <div style={{
-          width: '100%',
-          maxWidth: '1750px',
-          margin: '0 auto',
-          padding: '0 clamp(2rem, 5vw, 5.5rem)',
-          display: 'grid',
-          gridTemplateColumns: '1.2fr 1fr',
-          gap: 'clamp(2.5rem, 5vw, 5.5rem)',
-          alignItems: 'center',
+        <div className="container responsive-hero-grid" style={{
           position: 'relative',
           zIndex: 2,
         }}>
