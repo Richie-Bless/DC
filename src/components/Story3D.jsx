@@ -1,17 +1,18 @@
 import { useRef, useMemo, useState, useEffect, Suspense } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Float, Environment, RoundedBox, ContactShadows, useTexture } from '@react-three/drei';
+import { Environment, Lightformer, RoundedBox, ContactShadows, useTexture } from '@react-three/drei';
+import { AnimatePresence, motion } from 'framer-motion';
 import * as THREE from 'three';
 
-/* ─── Premium Aluminum Finish: Dark Architectural Bronze (Reference Photo Match) ─── */
+/* ─── Premium Aluminum Finish: Dark Architectural Bronze ─── */
 
 const DARK_ARCHITECTURAL_BRONZE = {
   id: 'bronze',
   name: 'Dark Architectural Bronze',
   color: '#33312e',
-  metalness: 0.56,
-  roughness: 0.45,
-  accent: '#e5c46b',
+  metalness: 0.58,
+  roughness: 0.42,
+  accent: '#d4b86a',
   specular: '#8a857e',
 };
 
@@ -29,8 +30,73 @@ function PanoramicBackdrop() {
         <meshBasicMaterial map={texture} toneMapped={false} />
       </mesh>
       {/* Soft warm horizon glow */}
-      <pointLight position={[0, 0.5, 0.6]} intensity={0.8} color="#ffaa55" distance={7} />
+      <pointLight position={[0, 0.5, 0.6]} intensity={0.9} color="#ffd08a" distance={7} />
     </group>
+  );
+}
+
+/* ─── Atmospheric Golden Sunbeam Dust Motes ─── */
+
+function GoldenDustMotes() {
+  const pointsRef = useRef();
+  const count = 48;
+
+  const { positions, phases, speeds } = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    const ph = new Float32Array(count);
+    const sp = new Float32Array(count);
+
+    for (let i = 0; i < count; i++) {
+      // Deterministic pseudo-random distribution across the window aperture
+      const seed1 = Math.sin(i * 12.9898) * 43758.5453;
+      const seed2 = Math.sin(i * 78.233) * 24634.6345;
+      const seed3 = Math.sin(i * 39.425) * 19372.8123;
+      const r1 = seed1 - Math.floor(seed1);
+      const r2 = seed2 - Math.floor(seed2);
+      const r3 = seed3 - Math.floor(seed3);
+
+      pos[i * 3] = (r1 - 0.5) * 4.2;
+      pos[i * 3 + 1] = (r2 - 0.5) * 2.6;
+      pos[i * 3 + 2] = 0.15 + r3 * 1.4;
+      ph[i] = r1 * Math.PI * 2;
+      sp[i] = 0.25 + r2 * 0.45;
+    }
+    return { positions: pos, phases: ph, speeds: sp };
+  }, []);
+
+  useFrame(({ clock }) => {
+    if (!pointsRef.current) return;
+    const t = clock.getElapsedTime();
+    const attr = pointsRef.current.geometry.attributes.position;
+    for (let i = 0; i < count; i++) {
+      const baseY = positions[i * 3 + 1];
+      const baseX = positions[i * 3];
+      attr.setY(i, baseY + Math.sin(t * speeds[i] + phases[i]) * 0.09);
+      attr.setX(i, baseX + Math.cos(t * speeds[i] * 0.7 + phases[i]) * 0.05);
+    }
+    attr.needsUpdate = true;
+  });
+
+  return (
+    <points ref={pointsRef}>
+      <bufferGeometry>
+        <bufferAttribute
+          attach="attributes-position"
+          count={count}
+          array={positions}
+          itemSize={3}
+        />
+      </bufferGeometry>
+      <pointsMaterial
+        color="#f3e5ab"
+        size={0.024}
+        transparent
+        opacity={0.45}
+        sizeAttenuation
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+      />
+    </points>
   );
 }
 
@@ -100,7 +166,7 @@ function SpiderFitting({ position, material }) {
   );
 }
 
-/* ─── Structural Glass Wall System (Matching DC Aluminum Glazing Theme) ─── */
+/* ─── Structural Glass Wall System ─── */
 
 function StructuralGlassWall({
   mullionMaterial,
@@ -110,7 +176,6 @@ function StructuralGlassWall({
 }) {
   return (
     <group position={[0, 0, 0]}>
-      {/* ─── Floor & Ceiling Architectural Structural Beams ─── */}
       {/* Ceiling Soffit Beam */}
       <FrameProfile
         position={[0, 2.35, 0]}
@@ -120,7 +185,7 @@ function StructuralGlassWall({
       {/* Warm LED Strip recessed into ceiling beam */}
       <mesh position={[0, 2.23, 0.05]}>
         <boxGeometry args={[11.8, 0.02, 0.04]} />
-        <meshBasicMaterial color="#ffe8aa" />
+        <meshBasicMaterial color="#f3e5ab" />
       </mesh>
       <pointLight position={[0, 2.15, 0.2]} intensity={1.2} color="#ffe299" distance={5} />
 
@@ -136,53 +201,49 @@ function StructuralGlassWall({
         <primitive object={accentMaterial} attach="material" />
       </mesh>
 
-      {/* ─── Outer Structural Glass Curtain Wall Panels ─── */}
-      {/* Upper Clerestory Glass Transom (Above window header) */}
+      {/* Upper Clerestory Glass Transom */}
       <GlassPane
         position={[0, 1.66, -0.02]}
         scale={[8.8, 1.05, 1]}
         glassMaterial={structuralGlassMaterial}
       />
-      {/* Upper Transom Mullions */}
       <FrameProfile position={[-2.95, 1.66, 0]} scale={[0.06, 1.05, 0.12]} material={mullionMaterial} />
       <FrameProfile position={[2.95, 1.66, 0]} scale={[0.06, 1.05, 0.12]} material={mullionMaterial} />
       <FrameProfile position={[0, 1.66, 0]} scale={[0.06, 1.05, 0.12]} material={mullionMaterial} />
 
-      {/* Lower Spandrel Glass Transom (Below window sill) */}
+      {/* Lower Spandrel Glass Transom */}
       <GlassPane
         position={[0, -1.66, -0.02]}
         scale={[8.8, 1.05, 1]}
         glassMaterial={structuralGlassMaterial}
       />
-      {/* Lower Transom Mullions */}
       <FrameProfile position={[-2.95, -1.66, 0]} scale={[0.06, 1.05, 0.12]} material={mullionMaterial} />
       <FrameProfile position={[2.95, -1.66, 0]} scale={[0.06, 1.05, 0.12]} material={mullionMaterial} />
       <FrameProfile position={[0, -1.66, 0]} scale={[0.06, 1.05, 0.12]} material={mullionMaterial} />
 
-      {/* Left Glass Wall Flank (Flanking the window) */}
+      {/* Left & Right Glass Wall Flanks */}
       <GlassPane
         position={[-3.1, 0, -0.02]}
         scale={[2.6, 2.16, 1]}
         glassMaterial={structuralGlassMaterial}
       />
-      {/* Right Glass Wall Flank (Flanking the window) */}
       <GlassPane
         position={[3.1, 0, -0.02]}
         scale={[2.6, 2.16, 1]}
         glassMaterial={structuralGlassMaterial}
       />
 
-      {/* ─── Main Structural Vertical Mullions ─── */}
+      {/* Main Structural Vertical Mullions */}
       <FrameProfile position={[-4.42, 0, 0]} scale={[0.08, 4.48, 0.16]} material={mullionMaterial} />
       <FrameProfile position={[-1.76, 0, 0]} scale={[0.08, 4.48, 0.16]} material={mullionMaterial} />
       <FrameProfile position={[1.76, 0, 0]} scale={[0.08, 4.48, 0.16]} material={mullionMaterial} />
       <FrameProfile position={[4.42, 0, 0]} scale={[0.08, 4.48, 0.16]} material={mullionMaterial} />
 
-      {/* ─── Main Structural Horizontal Transoms ─── */}
+      {/* Main Structural Horizontal Transoms */}
       <FrameProfile position={[0, 1.12, 0]} scale={[8.88, 0.07, 0.16]} material={mullionMaterial} />
       <FrameProfile position={[0, -1.12, 0]} scale={[8.88, 0.07, 0.16]} material={mullionMaterial} />
 
-      {/* ─── Spider Fittings (Point-Fixed Glass Accents) ─── */}
+      {/* Spider Fittings */}
       <SpiderFitting position={[-1.76, 1.12, 0.08]} material={accentMaterial} />
       <SpiderFitting position={[1.76, 1.12, 0.08]} material={accentMaterial} />
       <SpiderFitting position={[-1.76, -1.12, 0.08]} material={accentMaterial} />
@@ -195,30 +256,25 @@ function StructuralGlassWall({
   );
 }
 
-/* ─── Ornate Snowflake Medallion with Emerald Gem Center (Reference Photo Exact) ─── */
+/* ─── Ornate Snowflake Medallion with Imperial Gold Gem Center ─── */
 
-function SnowflakeRosette({ position, goldMaterial, emeraldMaterial }) {
-  // 8 ornate snowflake starburst arms
+function SnowflakeRosette({ position, goldMaterial, gemMaterial }) {
   const armAngles = [0, 45, 90, 135, 180, 225, 270, 315];
 
   return (
     <group position={position}>
-      {/* 8 Radial Snowflake Rays with Decorative Floral Notches */}
       {armAngles.map((deg, i) => {
         const rad = (deg * Math.PI) / 180;
         return (
           <group key={i} rotation={[0, 0, rad]}>
-            {/* Main radial arm stem */}
             <mesh position={[0, 0.062, 0]}>
               <boxGeometry args={[0.009, 0.058, 0.010]} />
               <primitive object={goldMaterial} attach="material" />
             </mesh>
-            {/* Outer decorative notched fork tip */}
             <mesh position={[0, 0.095, 0]}>
               <boxGeometry args={[0.024, 0.008, 0.010]} />
               <primitive object={goldMaterial} attach="material" />
             </mesh>
-            {/* Angled snowflake chevron branchlets */}
             <mesh position={[-0.011, 0.076, 0]} rotation={[0, 0, Math.PI / 4]}>
               <boxGeometry args={[0.007, 0.018, 0.009]} />
               <primitive object={goldMaterial} attach="material" />
@@ -242,15 +298,14 @@ function SnowflakeRosette({ position, goldMaterial, emeraldMaterial }) {
         <primitive object={goldMaterial} attach="material" />
       </mesh>
 
-      {/* Center Radiant Emerald Green Faceted Jewel (Reference Photo Match) */}
+      {/* Center Radiant Imperial Topaz Gold Jewel (Theme Matched) */}
       <mesh position={[0, 0, 0.018]}>
         <cylinderGeometry args={[0.028, 0.024, 0.014, 20]} />
-        <primitive object={emeraldMaterial} attach="material" />
+        <primitive object={gemMaterial} attach="material" />
       </mesh>
-      {/* Luminous internal emerald jewel crystal facet */}
       <mesh position={[0, 0, 0.024]}>
         <sphereGeometry args={[0.012, 16, 16]} />
-        <meshBasicMaterial color="#a7f3d0" />
+        <meshBasicMaterial color="#fff3c4" />
       </mesh>
     </group>
   );
@@ -258,29 +313,25 @@ function SnowflakeRosette({ position, goldMaterial, emeraldMaterial }) {
 
 /* ─── Architectural Security & Decorative Gold Grille System ─── */
 
-function DecorativeGrilleBars({ goldMaterial, emeraldMaterial }) {
+function DecorativeGrilleBars({ goldMaterial, gemMaterial }) {
   const upperY = 0.35;
   const lowerY = -0.35;
 
   return (
     <group position={[0, 0, 0.02]}>
-      {/* Central Vertical Gold Fluted Bar */}
       <mesh position={[0, 0, 0]}>
         <cylinderGeometry args={[0.012, 0.012, 1.82, 16]} />
         <primitive object={goldMaterial} attach="material" />
       </mesh>
-      {/* Upper Horizontal Gold Bar */}
       <mesh position={[0, upperY, 0]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.010, 0.010, 1.46, 16]} />
         <primitive object={goldMaterial} attach="material" />
       </mesh>
-      {/* Lower Horizontal Gold Bar */}
       <mesh position={[0, lowerY, 0]} rotation={[0, 0, Math.PI / 2]}>
         <cylinderGeometry args={[0.010, 0.010, 1.46, 16]} />
         <primitive object={goldMaterial} attach="material" />
       </mesh>
 
-      {/* Turned Decorative Sleeves on Vertical Bar (Above and Below Rosettes) */}
       {[
         upperY + 0.13, upperY - 0.13,
         lowerY + 0.13, lowerY - 0.13,
@@ -297,36 +348,31 @@ function DecorativeGrilleBars({ goldMaterial, emeraldMaterial }) {
         </group>
       ))}
 
-      {/* Ornate Snowflake Rosette at Upper Intersection */}
       <SnowflakeRosette
         position={[0, upperY, 0.01]}
         goldMaterial={goldMaterial}
-        emeraldMaterial={emeraldMaterial}
+        gemMaterial={gemMaterial}
       />
-
-      {/* Ornate Snowflake Rosette at Lower Intersection */}
       <SnowflakeRosette
         position={[0, lowerY, 0.01]}
         goldMaterial={goldMaterial}
-        emeraldMaterial={emeraldMaterial}
+        gemMaterial={gemMaterial}
       />
     </group>
   );
 }
 
-/* ─── Fixed Sash (Left Panel with Ghanaian Heritage Gold & Emerald Grille) ─── */
+/* ─── Fixed Sash (Left Panel with Heritage Gold Grille) ─── */
 
-function FixedSash({ position, frameMaterial, accentMaterial, sealMaterial, glassMaterial, emeraldMaterial }) {
+function FixedSash({ position, frameMaterial, accentMaterial, sealMaterial, glassMaterial, gemMaterial }) {
   return (
     <group position={position}>
-      {/* Outer Sash Frame (Dark Architectural Bronze) */}
       <FrameProfile position={[0, 0.98, 0]} scale={[1.62, 0.065, 0.065]} material={frameMaterial} />
       <FrameProfile position={[0, -0.98, 0]} scale={[1.62, 0.065, 0.065]} material={frameMaterial} />
       <FrameProfile position={[-0.78, 0, 0]} scale={[0.065, 1.9, 0.065]} material={frameMaterial} />
-      {/* Central Interlock Stile */}
       <FrameProfile position={[0.78, 0, 0]} scale={[0.05, 1.9, 0.075]} material={frameMaterial} />
 
-      {/* ── Unique Architectural Gold Pinstripe Inlay Trim ── */}
+      {/* Architectural Gold Pinstripe Inlay Trim */}
       <mesh position={[0, 0.945, 0.025]}>
         <boxGeometry args={[1.50, 0.006, 0.02]} />
         <primitive object={accentMaterial} attach="material" />
@@ -356,34 +402,61 @@ function FixedSash({ position, frameMaterial, accentMaterial, sealMaterial, glas
       <RubberSeal position={[-0.72, 0, 0.03]} scale={[0.01, 1.82, 0.016]} material={sealMaterial} />
       <RubberSeal position={[0.72, 0, 0.03]} scale={[0.01, 1.82, 0.016]} material={sealMaterial} />
 
-      {/* Smoked Bronze Reflective Double Glazed Panel (Reference Photo Match) */}
+      {/* Smoked Bronze Reflective Double Glazed Panel */}
       <GlassPane position={[0, 0, 0]} scale={[1.47, 1.83, 1]} glassMaterial={glassMaterial} />
 
-      {/* Heritage Gold Bars & Emerald Snowflake Rosettes */}
-      <DecorativeGrilleBars goldMaterial={accentMaterial} emeraldMaterial={emeraldMaterial} />
+      <DecorativeGrilleBars goldMaterial={accentMaterial} gemMaterial={gemMaterial} />
     </group>
   );
 }
 
-/* ─── Sliding Sash (Right Panel with Ghanaian Heritage Gold & Emerald Grille) ─── */
+/* ─── Sliding Sash (Right Panel with Spinning Tandem Rollers & Interactive Handle) ─── */
 
 function SlidingSash({
   position,
-  slideOffset,
+  slideOffsetRef,
   onToggleSlide,
   frameMaterial,
   accentMaterial,
   sealMaterial,
   glassMaterial,
-  emeraldMaterial,
+  gemMaterial,
   handleMaterial,
+  trackMaterial,
 }) {
   const sashRef = useRef();
+  const handleGroupRef = useRef();
+  const rollerRefs = useRef([]);
+  const [hovered, setHovered] = useState(false);
 
-  useFrame(() => {
+  const rollerPositions = [-0.56, -0.44, 0.44, 0.56];
+  const wheelRadius = 0.022;
+
+  useFrame((_, rawDelta) => {
     if (!sashRef.current) return;
-    const targetX = position[0] - slideOffset.current * 1.44;
-    sashRef.current.position.x = THREE.MathUtils.lerp(sashRef.current.position.x, targetX, 0.08);
+    const delta = Math.min(rawDelta, 0.05);
+    const targetX = position[0] - slideOffsetRef.current * 1.44;
+    const nextX = THREE.MathUtils.damp(sashRef.current.position.x, targetX, 6.0, delta);
+    const velocity = Math.abs(nextX - sashRef.current.position.x);
+    sashRef.current.position.x = nextX;
+
+    // Spin tandem stainless steel carriage rollers proportionally to horizontal travel
+    const travel = nextX - position[0];
+    const wheelRot = -travel / wheelRadius;
+    for (let i = 0; i < rollerRefs.current.length; i++) {
+      if (rollerRefs.current[i]) {
+        rollerRefs.current[i].rotation.z = wheelRot;
+      }
+    }
+
+    // Subtle tactile tilt & scale response on sculpted handle when hovered or gliding
+    if (handleGroupRef.current) {
+      const targetScale = hovered ? 1.07 : 1.0;
+      const s = THREE.MathUtils.damp(handleGroupRef.current.scale.x, targetScale, 10, delta);
+      handleGroupRef.current.scale.set(s, s, s);
+      const targetRotY = hovered ? -0.14 : velocity > 0.002 ? -0.06 : 0;
+      handleGroupRef.current.rotation.y = THREE.MathUtils.damp(handleGroupRef.current.rotation.y, targetRotY, 10, delta);
+    }
   });
 
   return (
@@ -391,12 +464,29 @@ function SlidingSash({
       {/* Outer Sash Frame */}
       <FrameProfile position={[0, 0.98, 0]} scale={[1.62, 0.065, 0.065]} material={frameMaterial} />
       <FrameProfile position={[0, -0.98, 0]} scale={[1.62, 0.065, 0.065]} material={frameMaterial} />
-      {/* Central Interlock Stile */}
       <FrameProfile position={[-0.78, 0, 0]} scale={[0.05, 1.9, 0.075]} material={frameMaterial} />
-      {/* Meeting Jamb Stile */}
       <FrameProfile position={[0.78, 0, 0]} scale={[0.065, 1.9, 0.065]} material={frameMaterial} />
 
-      {/* ── Unique Architectural Gold Pinstripe Inlay Trim ── */}
+      {/* Dual Tandem Stainless Steel Carriage Rollers */}
+      {rollerPositions.map((rx, idx) => (
+        <group key={rx} position={[rx, -1.022, 0]}>
+          <mesh
+            ref={(el) => {
+              rollerRefs.current[idx] = el;
+            }}
+            rotation={[Math.PI / 2, 0, 0]}
+          >
+            <cylinderGeometry args={[wheelRadius, wheelRadius, 0.016, 16]} />
+            <primitive object={trackMaterial} attach="material" />
+          </mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.008, 0.008, 0.022, 10]} />
+            <primitive object={accentMaterial} attach="material" />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Architectural Gold Pinstripe Inlay Trim */}
       <mesh position={[0, 0.945, 0.025]}>
         <boxGeometry args={[1.50, 0.006, 0.02]} />
         <primitive object={accentMaterial} attach="material" />
@@ -426,14 +516,14 @@ function SlidingSash({
       <RubberSeal position={[-0.72, 0, 0.03]} scale={[0.01, 1.82, 0.016]} material={sealMaterial} />
       <RubberSeal position={[0.72, 0, 0.03]} scale={[0.01, 1.82, 0.016]} material={sealMaterial} />
 
-      {/* Smoked Bronze Reflective Double Glazed Panel (Reference Photo Match) */}
+      {/* Smoked Bronze Reflective Double Glazed Panel */}
       <GlassPane position={[0, 0, 0]} scale={[1.47, 1.83, 1]} glassMaterial={glassMaterial} />
 
-      {/* Heritage Gold Bars & Emerald Snowflake Rosettes */}
-      <DecorativeGrilleBars goldMaterial={accentMaterial} emeraldMaterial={emeraldMaterial} />
+      <DecorativeGrilleBars goldMaterial={accentMaterial} gemMaterial={gemMaterial} />
 
-      {/* ─── Sculpted Bespoke Architectural Handle ─── */}
+      {/* Sculpted Bespoke Architectural Handle */}
       <group
+        ref={handleGroupRef}
         position={[0.66, 0, 0.05]}
         onClick={(e) => {
           e.stopPropagation();
@@ -441,14 +531,15 @@ function SlidingSash({
         }}
         onPointerOver={(e) => {
           e.stopPropagation();
+          setHovered(true);
           document.body.style.cursor = 'pointer';
         }}
         onPointerOut={(e) => {
           e.stopPropagation();
+          setHovered(false);
           document.body.style.cursor = 'auto';
         }}
       >
-        {/* Main sculpted grip bar */}
         <RoundedBox
           position={[0, 0, 0.03]}
           args={[0.034, 0.48, 0.026]}
@@ -456,32 +547,26 @@ function SlidingSash({
           smoothness={4}
           material={handleMaterial}
         />
-        {/* Top Gold Cap */}
         <mesh position={[0, 0.24, 0.03]}>
           <boxGeometry args={[0.036, 0.02, 0.028]} />
           <primitive object={accentMaterial} attach="material" />
         </mesh>
-        {/* Bottom Gold Cap */}
         <mesh position={[0, -0.24, 0.03]}>
           <boxGeometry args={[0.036, 0.02, 0.028]} />
           <primitive object={accentMaterial} attach="material" />
         </mesh>
-        {/* Center Gold Accent Ring */}
         <mesh position={[0, 0, 0.03]}>
           <boxGeometry args={[0.036, 0.024, 0.028]} />
           <primitive object={accentMaterial} attach="material" />
         </mesh>
-        {/* Upper Gold Standoff Post */}
         <mesh position={[0, 0.17, 0.01]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.012, 0.012, 0.028, 16]} />
           <primitive object={accentMaterial} attach="material" />
         </mesh>
-        {/* Lower Gold Standoff Post */}
         <mesh position={[0, -0.17, 0.01]} rotation={[Math.PI / 2, 0, 0]}>
           <cylinderGeometry args={[0.012, 0.012, 0.028, 16]} />
           <primitive object={accentMaterial} attach="material" />
         </mesh>
-        {/* Gold Flush Backing Escutcheon on Sash */}
         <RoundedBox
           position={[0, 0, -0.01]}
           args={[0.044, 0.54, 0.006]}
@@ -498,9 +583,12 @@ function SlidingSash({
 
 function CompleteArchitecturalShowcase({
   activeFinish,
-  slideOffset,
+  slideOffsetRef,
   onToggleSlide,
+  progressRef,
 }) {
+  const showcaseRef = useRef();
+
   const materials = useMemo(() => {
     const frameMat = new THREE.MeshStandardMaterial({
       color: activeFinish.color,
@@ -510,24 +598,23 @@ function CompleteArchitecturalShowcase({
 
     const handleMat = new THREE.MeshStandardMaterial({
       color: activeFinish.color,
-      metalness: Math.min(1.0, activeFinish.metalness + 0.1),
-      roughness: Math.max(0.12, activeFinish.roughness - 0.08),
+      metalness: Math.min(1.0, activeFinish.metalness + 0.12),
+      roughness: Math.max(0.12, activeFinish.roughness - 0.1),
     });
 
-    // Rich architectural polished gold for Georgian bars & snowflake rosettes
     const accentMat = new THREE.MeshStandardMaterial({
-      color: '#e5c46b',
+      color: '#d4b86a',
       metalness: 0.94,
       roughness: 0.16,
     });
 
-    // Radiant emerald green gemstone material for snowflake medallion centers
-    const emeraldMat = new THREE.MeshPhysicalMaterial({
-      color: '#10b981',
-      emissive: '#047857',
-      emissiveIntensity: 0.5,
+    // Radiant Imperial Topaz Gold gemstone material matching the main site theme
+    const gemMat = new THREE.MeshPhysicalMaterial({
+      color: '#d4b86a',
+      emissive: '#9e7f34',
+      emissiveIntensity: 0.48,
       roughness: 0.12,
-      metalness: 0.15,
+      metalness: 0.18,
       transmission: 0.72,
       ior: 1.58,
       clearcoat: 1.0,
@@ -541,9 +628,9 @@ function CompleteArchitecturalShowcase({
     });
 
     const trackMat = new THREE.MeshStandardMaterial({
-      color: '#282726',
-      metalness: 0.85,
-      roughness: 0.25,
+      color: '#8c8a85',
+      metalness: 0.9,
+      roughness: 0.2,
     });
 
     const sealMat = new THREE.MeshStandardMaterial({
@@ -552,13 +639,12 @@ function CompleteArchitecturalShowcase({
       metalness: 0.05,
     });
 
-    // Smoked bronze solar reflective glass matching reference photograph
     const windowGlassMat = new THREE.MeshPhysicalMaterial({
-      color: '#342b22',          // Smoked architectural bronze solar tint
+      color: '#342b22',
       transparent: true,
       opacity: 0.72,
       roughness: 0.03,
-      metalness: 0.24,           // Subtle exterior solar reflection
+      metalness: 0.24,
       transmission: 0.78,
       ior: 1.56,
       reflectivity: 0.96,
@@ -566,14 +652,13 @@ function CompleteArchitecturalShowcase({
       clearcoatRoughness: 0.02,
     });
 
-    // Darker, blurred / frosted architectural privacy glass for surrounding curtain wall
     const structuralGlassMat = new THREE.MeshPhysicalMaterial({
-      color: '#030406', // Deep dark obsidian smoke
+      color: '#040405',
       transparent: true,
-      opacity: 0.82, // Darkened privacy shade
-      roughness: 0.70, // Frosted surface scatter to blur outdoor backdrop
+      opacity: 0.84,
+      roughness: 0.7,
       metalness: 0.28,
-      transmission: 0.22, // Subtle diffused light penetration
+      transmission: 0.22,
       ior: 1.55,
       reflectivity: 0.94,
       clearcoat: 0.85,
@@ -584,7 +669,7 @@ function CompleteArchitecturalShowcase({
       frame: frameMat,
       handle: handleMat,
       accent: accentMat,
-      emerald: emeraldMat,
+      gem: gemMat,
       beam: beamMat,
       track: trackMat,
       seal: sealMat,
@@ -593,14 +678,27 @@ function CompleteArchitecturalShowcase({
     };
   }, [activeFinish]);
 
+  // Subtle architectural breathing & gentle scroll-reactive yaw
+  useFrame(({ clock }, rawDelta) => {
+    if (!showcaseRef.current) return;
+    const delta = Math.min(rawDelta, 0.05);
+    const t = clock.getElapsedTime();
+    const p = progressRef.current;
+
+    const targetY = Math.sin(t * 0.65) * 0.015;
+    const targetRotY = Math.sin(p * Math.PI) * -0.055;
+    showcaseRef.current.position.y = THREE.MathUtils.damp(showcaseRef.current.position.y, targetY, 4, delta);
+    showcaseRef.current.rotation.y = THREE.MathUtils.damp(showcaseRef.current.rotation.y, targetRotY, 4, delta);
+  });
+
   return (
-    <group position={[0, 0, 0]}>
-      {/* Panoramic Outdoor Sunset Terrace Backdrop */}
+    <group ref={showcaseRef} position={[0, 0, 0]}>
       <Suspense fallback={null}>
         <PanoramicBackdrop />
       </Suspense>
 
-      {/* Structural Glass Wall / Curtain Wall Facade with Dark Blurred Frosted Glass */}
+      <GoldenDustMotes />
+
       <StructuralGlassWall
         mullionMaterial={materials.frame}
         structuralGlassMaterial={materials.structuralGlass}
@@ -608,7 +706,7 @@ function CompleteArchitecturalShowcase({
         floorCeilingMaterial={materials.beam}
       />
 
-      {/* ─── Architectural Golden Frame Perimeter Casing ─── */}
+      {/* Architectural Golden Frame Perimeter Casing */}
       <mesh position={[0, 1.105, 0.015]}>
         <boxGeometry args={[3.55, 0.026, 0.15]} />
         <primitive object={materials.accent} attach="material" />
@@ -626,29 +724,25 @@ function CompleteArchitecturalShowcase({
         <primitive object={materials.accent} attach="material" />
       </mesh>
 
-      {/* ─── Integrated Stepped Window Frame Profiles with Gold Reveal Lines ─── */}
-      {/* Top Header Track */}
+      {/* Integrated Stepped Window Frame Profiles with Gold Reveal Lines */}
       <FrameProfile position={[0, 1.06, 0]} scale={[3.46, 0.065, 0.14]} material={materials.frame} />
       <mesh position={[0, 1.03, 0.068]}>
         <boxGeometry args={[3.38, 0.006, 0.01]} />
         <primitive object={materials.accent} attach="material" />
       </mesh>
 
-      {/* Bottom Sill Track */}
       <FrameProfile position={[0, -1.06, 0]} scale={[3.46, 0.065, 0.14]} material={materials.frame} />
       <mesh position={[0, -1.03, 0.068]}>
         <boxGeometry args={[3.38, 0.006, 0.01]} />
         <primitive object={materials.accent} attach="material" />
       </mesh>
 
-      {/* Left Outer Jamb */}
       <FrameProfile position={[-1.70, 0, 0]} scale={[0.065, 2.06, 0.14]} material={materials.frame} />
       <mesh position={[-1.67, 0, 0.068]}>
         <boxGeometry args={[0.006, 2.05, 0.01]} />
         <primitive object={materials.accent} attach="material" />
       </mesh>
 
-      {/* Right Outer Jamb */}
       <FrameProfile position={[1.70, 0, 0]} scale={[0.065, 2.06, 0.14]} material={materials.frame} />
       <mesh position={[1.67, 0, 0.068]}>
         <boxGeometry args={[0.006, 2.05, 0.01]} />
@@ -665,7 +759,7 @@ function CompleteArchitecturalShowcase({
         ))
       )}
 
-      {/* Sliding Rails */}
+      {/* Dual Precision Sliding Rails */}
       <mesh position={[0, -1.04, -0.035]}>
         <boxGeometry args={[3.36, 0.012, 0.016]} />
         <primitive object={materials.track} attach="material" />
@@ -675,27 +769,28 @@ function CompleteArchitecturalShowcase({
         <primitive object={materials.track} attach="material" />
       </mesh>
 
-      {/* Left Fixed Sash (Rear Track - Heritage Gold & Emerald Grille) */}
+      {/* Left Fixed Sash */}
       <FixedSash
         position={[-0.82, 0, -0.035]}
         frameMaterial={materials.frame}
         accentMaterial={materials.accent}
         sealMaterial={materials.seal}
         glassMaterial={materials.windowGlass}
-        emeraldMaterial={materials.emerald}
+        gemMaterial={materials.gem}
       />
 
-      {/* Right Sliding Sash (Front Track - Heritage Gold & Emerald Grille) */}
+      {/* Right Sliding Sash */}
       <SlidingSash
         position={[0.82, 0, 0.035]}
-        slideOffset={slideOffset}
+        slideOffsetRef={slideOffsetRef}
         onToggleSlide={onToggleSlide}
         frameMaterial={materials.frame}
         accentMaterial={materials.accent}
         sealMaterial={materials.seal}
         glassMaterial={materials.windowGlass}
-        emeraldMaterial={materials.emerald}
+        gemMaterial={materials.gem}
         handleMaterial={materials.handle}
+        trackMaterial={materials.track}
       />
 
       <ContactShadows
@@ -710,74 +805,143 @@ function CompleteArchitecturalShowcase({
   );
 }
 
-/* ─── 3D Camera Rig with Responsive Dynamic Zoom ─── */
+/* ─── Choreographed Multi-Phase Camera Rig + Pointer Parallax ─── */
 
 function CameraRig({ progressRef }) {
-  const { camera, size } = useThree();
+  const { camera, size, pointer } = useThree();
+  const lookAtVec = useRef(new THREE.Vector3(0.4, 0, 0));
 
-  useFrame(() => {
-    const p = progressRef.current; // 0.0 (top) to 1.0 (bottom)
+  useFrame(({ clock }, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05);
+    const p = progressRef.current;
     const aspect = size.width / Math.max(1, size.height);
     const isMobile = aspect < 1.0;
+    const t = clock.getElapsedTime();
 
-    // Wide establishing perspective at start of scroll
-    const wideZ = aspect < 1.1 ? 6.5 : aspect < 1.4 ? 5.6 : 4.85;
-    // Immersive close-up zoom into the window aperture as you scroll down
-    const zoomedZ = aspect < 1.1 ? 3.6 : aspect < 1.4 ? 2.9 : 2.35;
+    // Smoothstep easing across overall scroll
+    const s = p * p * (3 - 2 * p);
 
-    // Smoothstep curve for natural, cinematic zoom acceleration and deceleration
-    const zoomProgress = p * p * (3 - 2 * p);
-    const targetZ = THREE.MathUtils.lerp(wideZ, zoomedZ, zoomProgress);
+    // Architectural curve: subtle 3/4 sweep during phase 1-2, settling into clean frontal frame for phase 3-4
+    const arcSweep = Math.sin(p * Math.PI);
 
-    // On desktop, smoothly transition from right-biased framing towards centered window view as we zoom in
-    const wideX = isMobile ? 0 : 0.65;
-    const zoomedX = isMobile ? 0 : 0.38;
-    const targetX = THREE.MathUtils.lerp(wideX, zoomedX, zoomProgress);
+    const wideZ = aspect < 1.1 ? 6.6 : aspect < 1.4 ? 5.65 : 5.05;
+    const zoomedZ = aspect < 1.1 ? 3.55 : aspect < 1.4 ? 2.85 : 2.3;
+    const baseZ = THREE.MathUtils.lerp(wideZ, zoomedZ, s);
 
-    // Vertical parallax subtly tracking the center of the opening window sash
-    const targetY = THREE.MathUtils.lerp(0.08, -0.04, zoomProgress);
+    const wideX = isMobile ? 0 : 1.05;
+    const zoomedX = isMobile ? 0 : 0.36;
+    const baseX = THREE.MathUtils.lerp(wideX, zoomedX, s) - (isMobile ? 0 : arcSweep * 0.28);
 
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetX, 0.07);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, 0.07);
-    camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetZ, 0.07);
+    const baseY = (isMobile ? 0.32 : THREE.MathUtils.lerp(0.14, -0.03, s)) + arcSweep * 0.1;
 
-    // Look target smoothly tracks the central aperture of the sliding window
-    const lookTargetX = THREE.MathUtils.lerp(wideX * 0.6, targetX * 0.75, zoomProgress);
-    camera.lookAt(lookTargetX, targetY * 0.4, 0);
+    // Gentle pointer parallax + ambient breathing so scene stays tactile when stationary
+    const parallaxX = isMobile ? 0 : pointer.x * 0.18;
+    const parallaxY = isMobile ? 0 : pointer.y * 0.1;
+    const driftX = Math.sin(t * 0.45) * 0.035;
+    const driftY = Math.cos(t * 0.38) * 0.02;
+
+    const targetX = baseX + parallaxX + driftX;
+    const targetY = baseY + parallaxY + driftY;
+    const targetZ = baseZ;
+
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, targetX, 4.2, delta);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, targetY, 4.2, delta);
+    camera.position.z = THREE.MathUtils.damp(camera.position.z, targetZ, 4.2, delta);
+
+    const targetLookX = isMobile ? 0 : THREE.MathUtils.lerp(0.32, 0.25, s);
+    const targetLookY = isMobile ? 0.28 : THREE.MathUtils.lerp(0.04, -0.02, s);
+    lookAtVec.current.x = THREE.MathUtils.damp(lookAtVec.current.x, targetLookX, 4.5, delta);
+    lookAtVec.current.y = THREE.MathUtils.damp(lookAtVec.current.y, targetLookY, 4.5, delta);
+
+    camera.lookAt(lookAtVec.current);
   });
 
   return null;
 }
 
-/* ─── Scene Setup ─── */
+/* ─── Dynamic Specular Glint Light + Scene Setup ─── */
 
-function Scene({ activeFinish, slideOffset, onToggleSlide, progressRef }) {
+function DynamicGlintLight({ progressRef }) {
+  const lightRef = useRef();
+
+  useFrame(({ clock }) => {
+    if (!lightRef.current) return;
+    const t = clock.getElapsedTime();
+    const p = progressRef.current;
+    // Sweeps across bronze & gold surfaces with scroll + gentle idle shimmer
+    lightRef.current.position.x = Math.sin(p * Math.PI * 1.5 + t * 0.35) * 3.4;
+    lightRef.current.position.y = 1.6 + Math.cos(t * 0.4) * 0.45;
+  });
+
+  return (
+    <pointLight
+      ref={lightRef}
+      position={[2, 1.8, 2.6]}
+      intensity={1.6}
+      color="#f3e5ab"
+      distance={8}
+    />
+  );
+}
+
+function Scene({ activeFinish, slideOffsetRef, onToggleSlide, progressRef }) {
   return (
     <>
       <ambientLight intensity={0.85} />
       <directionalLight position={[4, 5, -4]} intensity={2.6} color="#ffecd2" />
-      <directionalLight position={[-4, -1, -3]} intensity={1.1} color="#ffaa66" />
+      <directionalLight position={[-4, -1, -3]} intensity={1.1} color="#ffbe73" />
       <pointLight position={[0, 2.3, 1.2]} intensity={1.5} color="#fff6e8" distance={5} />
       <pointLight
         position={[0, 0, 3]}
-        intensity={1.2}
+        intensity={1.1}
         color={activeFinish.specular || '#ffffff'}
         distance={6}
       />
 
+      <DynamicGlintLight progressRef={progressRef} />
       <CameraRig progressRef={progressRef} />
 
-      <Float speed={0.6} rotationIntensity={0.01} floatIntensity={0.03}>
-        <CompleteArchitecturalShowcase
-          activeFinish={activeFinish}
-          slideOffset={slideOffset}
-          onToggleSlide={onToggleSlide}
-        />
-      </Float>
+      <CompleteArchitecturalShowcase
+        activeFinish={activeFinish}
+        slideOffsetRef={slideOffsetRef}
+        onToggleSlide={onToggleSlide}
+        progressRef={progressRef}
+      />
 
-      <Suspense fallback={null}>
-        <Environment preset="city" environmentIntensity={1.0} />
-      </Suspense>
+      {/* Procedural Studio & Warm Architectural Reflections (zero external HDR network fetch) */}
+      <Environment resolution={256} frames={1}>
+        <Lightformer
+          form="rect"
+          intensity={2.4}
+          color="#fff4db"
+          scale={[10, 3, 1]}
+          position={[0, 5, 3]}
+          rotation={[Math.PI / 3, 0, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.8}
+          color="#e5c46b"
+          scale={[4, 8, 1]}
+          position={[5, 1, 2]}
+          rotation={[0, -Math.PI / 2, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.2}
+          color="#d8d4cc"
+          scale={[4, 8, 1]}
+          position={[-5, 1, 2]}
+          rotation={[0, Math.PI / 2, 0]}
+        />
+        <Lightformer
+          form="ring"
+          intensity={1.5}
+          color="#f3e5ab"
+          scale={5}
+          position={[0, 0, -5]}
+        />
+      </Environment>
     </>
   );
 }
@@ -848,16 +1012,49 @@ const engineeringSpecs = [
 
 export default function Story3D() {
   const containerRef = useRef(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressBarRef = useRef(null);
+
+  const [activeIndex, setActiveIndex] = useState(0);
   const [manualOverride, setManualOverride] = useState(null); // null = auto scroll, true = force open, false = force closed
+  const [isSlideOpen, setIsSlideOpen] = useState(false);
 
   const progressRef = useRef(0);
-  const slideOffset = useRef(0);
+  const slideOffsetRef = useRef(0);
   const lastScrollProgress = useRef(0);
+  const manualOverrideRef = useRef(null);
+  const activeIndexRef = useRef(0);
+  const isSlideOpenRef = useRef(false);
 
   const activeFinish = DARK_ARCHITECTURAL_BRONZE;
 
-  // Track page scroll to ensure the section is in 100% full-screen mode before animation starts
+  useEffect(() => {
+    manualOverrideRef.current = manualOverride;
+  }, [manualOverride]);
+
+  // Compute slide offset and discrete UI states without per-pixel React re-renders
+  const syncAnimationTargets = (p, overrideVal) => {
+    let target = 0;
+    if (overrideVal === true) {
+      target = 1.0;
+    } else if (overrideVal === false) {
+      target = 0.0;
+    } else {
+      const norm = Math.min(1.0, Math.max(0, (p - 0.06) / 0.72));
+      target = norm * norm * (3 - 2 * norm);
+    }
+    slideOffsetRef.current = target;
+
+    const openNow = overrideVal === true || (overrideVal === null && p > 0.12);
+    if (openNow !== isSlideOpenRef.current) {
+      isSlideOpenRef.current = openNow;
+      setIsSlideOpen(openNow);
+    }
+  };
+
+  useEffect(() => {
+    syncAnimationTargets(progressRef.current, manualOverride);
+  }, [manualOverride]);
+
   useEffect(() => {
     const handleScroll = () => {
       if (!containerRef.current) return;
@@ -865,14 +1062,29 @@ export default function Story3D() {
       const totalScrollable = rect.height - window.innerHeight;
       if (totalScrollable <= 0) return;
 
-      // When rect.top > 0, the section hasn't locked full-screen yet: progress = 0
-      if (rect.top > 0) {
-        progressRef.current = 0;
-        setScrollProgress(0);
-      } else {
-        const p = Math.min(1, Math.max(0, -rect.top / totalScrollable));
-        progressRef.current = p;
-        setScrollProgress(p);
+      const p = rect.top > 0 ? 0 : Math.min(1, Math.max(0, -rect.top / totalScrollable));
+      progressRef.current = p;
+
+      // Update progress bar directly in DOM for 60/120fps butter-smooth feedback
+      if (progressBarRef.current) {
+        progressBarRef.current.style.width = `${(p * 100).toFixed(2)}%`;
+      }
+
+      // Clear manual override when user scrolls meaningfully
+      let currentOverride = manualOverrideRef.current;
+      if (currentOverride !== null && Math.abs(p - lastScrollProgress.current) > 0.08) {
+        currentOverride = null;
+        manualOverrideRef.current = null;
+        setManualOverride(null);
+      }
+      lastScrollProgress.current = p;
+
+      syncAnimationTargets(p, currentOverride);
+
+      const nextIndex = Math.min(3, Math.floor(p * 4));
+      if (nextIndex !== activeIndexRef.current) {
+        activeIndexRef.current = nextIndex;
+        setActiveIndex(nextIndex);
       }
     };
 
@@ -881,31 +1093,9 @@ export default function Story3D() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Update slide offset: progressively glides open as the user scrolls down through the storytelling section
-  useEffect(() => {
-    // Reset manual override if user scrolls noticeably
-    if (manualOverride !== null && Math.abs(scrollProgress - lastScrollProgress.current) > 0.08) {
-      setManualOverride(null);
-    }
-    lastScrollProgress.current = scrollProgress;
-
-    let target = 0;
-    if (manualOverride === true) {
-      target = 1.0;
-    } else if (manualOverride === false) {
-      target = 0.0;
-    } else {
-      // Smoothly opens starting early at 0.06 and gracefully reaches full glide by 0.78
-      const p = Math.min(1.0, Math.max(0, (scrollProgress - 0.06) / 0.72));
-      // Smoothstep curve for realistic mechanical glide momentum
-      target = p * p * (3 - 2 * p);
-    }
-    slideOffset.current = target;
-  }, [scrollProgress, manualOverride]);
-
   const handleToggleSlide = () => {
-    const isCurrentlyOpen = manualOverride !== null ? manualOverride : slideOffset.current > 0.4;
-    setManualOverride(!isCurrentlyOpen);
+    const currentlyOpen = manualOverride !== null ? manualOverride : slideOffsetRef.current > 0.4;
+    setManualOverride(!currentlyOpen);
   };
 
   const handleStepClick = (stepIndex) => {
@@ -918,25 +1108,20 @@ export default function Story3D() {
     }
   };
 
-  // Determine current active story step based on scroll progress
-  // Step 0: 0.00 - 0.25
-  // Step 1: 0.25 - 0.50
-  // Step 2: 0.50 - 0.75
-  // Step 3: 0.75 - 1.00
-  const activeIndex = Math.min(3, Math.floor(scrollProgress * 4));
   const activeStep = storySteps[activeIndex];
+  const activeSpec = engineeringSpecs[activeIndex];
 
   return (
     <section
       id="story-3d"
       ref={containerRef}
       style={{
-        height: '400vh', // 400vh provides ample smooth scroll distance for full narrative immersion
+        height: '400vh',
         position: 'relative',
-        background: '#07070a',
+        background: '#050505',
       }}
     >
-      {/* ─── Sticky Viewport Container: Locks 100% Full Screen ─── */}
+      {/* Sticky Viewport Container */}
       <div
         style={{
           position: 'sticky',
@@ -948,12 +1133,12 @@ export default function Story3D() {
           alignItems: 'center',
         }}
       >
-        {/* ─── 3D WebGL Canvas (Structural Glass Wall & Window) ─── */}
+        {/* 3D WebGL Canvas */}
         <div style={{ position: 'absolute', inset: 0, zIndex: 10 }}>
           <Canvas
-            camera={{ position: [0.65, 0, 4.8], fov: 45 }}
+            camera={{ position: [1.05, 0.14, 5.05], fov: 45 }}
             dpr={[1, 1.75]}
-            style={{ width: '100%', height: '100%', background: '#07070a' }}
+            style={{ width: '100%', height: '100%', background: '#050505' }}
             gl={{
               antialias: true,
               alpha: false,
@@ -962,32 +1147,30 @@ export default function Story3D() {
           >
             <Scene
               activeFinish={activeFinish}
-              slideOffset={slideOffset}
+              slideOffsetRef={slideOffsetRef}
               onToggleSlide={handleToggleSlide}
               progressRef={progressRef}
             />
           </Canvas>
         </div>
 
-        {/* ─── Fixed Left Narrative Dock (Responsive for Mobile & Desktop) ─── */}
+        {/* Left Narrative Dock */}
         <div className="story-narrative-dock">
-          {/* Glassmorphism Narrative Card */}
           <div
             className="story-narrative-card"
             style={{
               padding: '2.4rem 2.6rem',
               borderRadius: '24px',
-              background: 'rgba(12, 12, 18, 0.92)',
+              background: 'rgba(10, 10, 12, 0.92)',
               backdropFilter: 'blur(30px)',
               WebkitBackdropFilter: 'blur(30px)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
+              border: '1.5px solid rgba(212, 184, 106, 0.55)',
               borderLeft: '3px solid #d4b86a',
               boxShadow: '0 30px 60px rgba(0,0,0,0.85), 0 0 60px rgba(212,184,106,0.1)',
               position: 'relative',
               overflow: 'hidden',
             }}
           >
-            {/* Top gold ambient shimmer */}
             <div
               style={{
                 position: 'absolute',
@@ -999,7 +1182,7 @@ export default function Story3D() {
               }}
             />
 
-            {/* Stepper Pipeline: 01, 02, 03, 04 (Clickable Tabs) */}
+            {/* Stepper Pipeline: 01, 02, 03, 04 (Single Unified Phase Navigation) */}
             <div
               style={{
                 display: 'flex',
@@ -1063,153 +1246,94 @@ export default function Story3D() {
               })}
             </div>
 
-            {/* Phase Sub-heading */}
-            <div
-              style={{
-                fontSize: '0.72rem',
-                textTransform: 'uppercase',
-                letterSpacing: '0.2em',
-                color: '#d4b86a',
-                marginBottom: '0.6rem',
-                fontWeight: 600,
-              }}
-            >
-              {activeStep.phase}
-            </div>
-
-            {/* Main Step Title */}
-            <h3
-              style={{
-                fontFamily: 'var(--font-heading)',
-                fontSize: '1.85rem',
-                color: '#ffffff',
-                fontWeight: 700,
-                lineHeight: 1.2,
-                marginBottom: '1rem',
-              }}
-            >
-              {activeStep.title}
-            </h3>
-
-            {/* Step Narrative Description */}
-            <p
-              style={{
-                color: 'rgba(255, 255, 255, 0.72)',
-                fontSize: '0.98rem',
-                lineHeight: 1.7,
-                marginBottom: '1.6rem',
-              }}
-            >
-              {activeStep.text}
-            </p>
-
-            {/* Step Highlight Badge */}
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                padding: '0.4rem 0.9rem',
-                borderRadius: '100px',
-                background: 'rgba(212,184,106,0.1)',
-                border: '1px solid rgba(212,184,106,0.25)',
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                color: '#d4b86a',
-              }}
-            >
-              <div
-                style={{
-                  width: '5px',
-                  height: '5px',
-                  borderRadius: '50%',
-                  background: '#d4b86a',
-                }}
-              />
-              {activeStep.highlight}
-            </div>
-
-            {/* Phase Navigation Tabs / Buttons */}
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginTop: '1.25rem',
-                paddingTop: '1rem',
-                borderTop: '1px solid rgba(255,255,255,0.08)',
-              }}
-            >
-              <button
-                type="button"
-                onClick={() => handleStepClick(Math.max(0, activeIndex - 1))}
-                disabled={activeIndex === 0}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: activeIndex === 0 ? 'rgba(255,255,255,0.2)' : '#d4b86a',
-                  fontSize: '0.78rem',
-                  fontWeight: 600,
-                  cursor: activeIndex === 0 ? 'default' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
-                  padding: '0.3rem 0.6rem',
-                  borderRadius: '6px',
-                  transition: 'all 0.2s ease',
-                }}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeStep.stepNum}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
               >
-                ← Prev Phase
-              </button>
+                <div
+                  style={{
+                    fontSize: '0.72rem',
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.2em',
+                    color: '#d4b86a',
+                    marginBottom: '0.6rem',
+                    fontWeight: 600,
+                  }}
+                >
+                  {activeStep.phase}
+                </div>
 
-              <button
-                type="button"
-                onClick={() => handleStepClick(Math.min(3, activeIndex + 1))}
-                disabled={activeIndex === 3}
-                style={{
-                  background: activeIndex === 3 ? 'transparent' : 'rgba(212,184,106,0.12)',
-                  border: '1px solid',
-                  borderColor: activeIndex === 3 ? 'transparent' : 'rgba(212,184,106,0.3)',
-                  color: activeIndex === 3 ? 'rgba(255,255,255,0.2)' : '#d4b86a',
-                  fontSize: '0.78rem',
-                  fontWeight: 600,
-                  cursor: activeIndex === 3 ? 'default' : 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
-                  padding: '0.3rem 0.85rem',
-                  borderRadius: '100px',
-                  transition: 'all 0.2s ease',
-                }}
-              >
-                Next Phase →
-              </button>
-            </div>
+                <h3
+                  style={{
+                    fontFamily: 'var(--font-heading)',
+                    fontSize: '1.85rem',
+                    color: '#ffffff',
+                    fontWeight: 700,
+                    lineHeight: 1.2,
+                    marginBottom: '1rem',
+                  }}
+                >
+                  {activeStep.title}
+                </h3>
+
+                <p
+                  style={{
+                    color: 'rgba(255, 255, 255, 0.72)',
+                    fontSize: '0.98rem',
+                    lineHeight: 1.7,
+                    marginBottom: '1.6rem',
+                  }}
+                >
+                  {activeStep.text}
+                </p>
+
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    padding: '0.4rem 0.9rem',
+                    borderRadius: '100px',
+                    background: 'rgba(212,184,106,0.1)',
+                    border: '1px solid rgba(212,184,106,0.25)',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    color: '#d4b86a',
+                  }}
+                >
+                  <div
+                    style={{
+                      width: '5px',
+                      height: '5px',
+                      borderRadius: '50%',
+                      background: '#d4b86a',
+                    }}
+                  />
+                  {activeStep.highlight}
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
 
-        {/* ─── Floating Manual Slide Control (Bottom Center) ─── */}
-        <div
-          style={{
-            position: 'absolute',
-            bottom: '26px',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            zIndex: 40,
-            pointerEvents: 'auto',
-          }}
-        >
+        {/* Manual Slide Control (Bottom Center) */}
+        <div className="story-controls-dock" style={{ zIndex: 40 }}>
           <button
+            type="button"
             onClick={handleToggleSlide}
             style={{
-              background: manualOverride === true || (manualOverride === null && scrollProgress > 0.12)
+              background: isSlideOpen
                 ? 'linear-gradient(135deg, #d4b86a, #f3e5ab)'
-                : 'rgba(12, 12, 18, 0.88)',
-              color: manualOverride === true || (manualOverride === null && scrollProgress > 0.12) ? '#050505' : '#ffffff',
+                : 'rgba(10, 10, 12, 0.88)',
+              color: isSlideOpen ? '#050505' : '#ffffff',
               backdropFilter: 'blur(20px)',
               WebkitBackdropFilter: 'blur(20px)',
-              border: manualOverride === true || (manualOverride === null && scrollProgress > 0.12)
-                ? 'none'
+              border: isSlideOpen
+                ? '1px solid #f3e5ab'
                 : '1px solid rgba(255, 255, 255, 0.16)',
               padding: '0.6rem 1.4rem',
               borderRadius: '9999px',
@@ -1220,29 +1344,29 @@ export default function Story3D() {
               display: 'flex',
               alignItems: 'center',
               gap: '0.5rem',
-              boxShadow: manualOverride === true || (manualOverride === null && scrollProgress > 0.12)
+              boxShadow: isSlideOpen
                 ? '0 6px 20px rgba(212,184,106,0.35)'
                 : '0 10px 25px rgba(0,0,0,0.6)',
               transition: 'all 0.25s ease',
             }}
           >
             <span style={{ fontSize: '0.95rem' }}>
-              {manualOverride === true || (manualOverride === null && scrollProgress > 0.12) ? '⟵' : '⟶'}
+              {isSlideOpen ? '⟵' : '⟶'}
             </span>
-            {manualOverride === true || (manualOverride === null && scrollProgress > 0.12) ? 'Slide Closed' : 'Slide Open'}
+            {isSlideOpen ? 'Slide Closed' : 'Slide Open'}
           </button>
         </div>
 
-        {/* ─── Lower Right Architectural Engineering Detail Card (Responsive) ─── */}
+        {/* Lower Right Architectural Engineering Detail Card */}
         <div className="story-specs-dock">
           <div
             style={{
               padding: '1.3rem 1.6rem',
               borderRadius: '20px',
-              background: 'rgba(12, 12, 18, 0.92)',
+              background: 'rgba(10, 10, 12, 0.92)',
               backdropFilter: 'blur(30px)',
               WebkitBackdropFilter: 'blur(30px)',
-              border: '1px solid rgba(255, 255, 255, 0.12)',
+              border: '1.5px solid rgba(212, 184, 106, 0.55)',
               borderLeft: '3px solid #d4b86a',
               boxShadow: '0 20px 40px rgba(0,0,0,0.85), 0 0 40px rgba(212,184,106,0.1)',
               transition: 'all 0.35s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -1251,7 +1375,6 @@ export default function Story3D() {
               overflow: 'hidden',
             }}
           >
-            {/* Top gold subtle line */}
             <div
               style={{
                 position: 'absolute',
@@ -1263,100 +1386,106 @@ export default function Story3D() {
               }}
             />
 
-            {/* Header / Category with Step Counter Pill */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                marginBottom: '0.45rem',
-              }}
-            >
-              <div
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  fontSize: '0.7rem',
-                  letterSpacing: '0.14em',
-                  textTransform: 'uppercase',
-                  color: '#d4b86a',
-                  fontWeight: 700,
-                }}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeIndex}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
               >
-                <span
+                <div
                   style={{
-                    width: '6px',
-                    height: '6px',
-                    borderRadius: '50%',
-                    background: '#d4b86a',
-                    display: 'inline-block',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginBottom: '0.45rem',
                   }}
-                />
-                {engineeringSpecs[activeIndex].category}
-              </div>
+                >
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.45rem',
+                      fontSize: '0.7rem',
+                      letterSpacing: '0.14em',
+                      textTransform: 'uppercase',
+                      color: '#d4b86a',
+                      fontWeight: 700,
+                    }}
+                  >
+                    <span
+                      style={{
+                        width: '6px',
+                        height: '6px',
+                        borderRadius: '50%',
+                        background: '#d4b86a',
+                        display: 'inline-block',
+                      }}
+                    />
+                    {activeSpec.category}
+                  </div>
 
-              <span
-                style={{
-                  fontSize: '0.68rem',
-                  fontWeight: 700,
-                  color: 'rgba(212,184,106,0.85)',
-                  background: 'rgba(212,184,106,0.1)',
-                  padding: '0.15rem 0.55rem',
-                  borderRadius: '100px',
-                  border: '1px solid rgba(212,184,106,0.25)',
-                }}
-              >
-                SPEC 0{activeIndex + 1}/04
-              </span>
-            </div>
+                  <span
+                    style={{
+                      fontSize: '0.68rem',
+                      fontWeight: 700,
+                      color: 'rgba(212,184,106,0.85)',
+                      background: 'rgba(212,184,106,0.1)',
+                      padding: '0.15rem 0.55rem',
+                      borderRadius: '100px',
+                      border: '1px solid rgba(212,184,106,0.25)',
+                    }}
+                  >
+                    SPEC 0{activeIndex + 1}/04
+                  </span>
+                </div>
 
-            {/* Main Metric Title */}
-            <div
-              style={{
-                fontFamily: 'var(--font-heading)',
-                fontSize: '1.18rem',
-                fontWeight: 700,
-                color: '#ffffff',
-                lineHeight: 1.25,
-                marginBottom: '0.4rem',
-              }}
-            >
-              {engineeringSpecs[activeIndex].metric}
-            </div>
+                <div
+                  style={{
+                    fontFamily: 'var(--font-heading)',
+                    fontSize: '1.18rem',
+                    fontWeight: 700,
+                    color: '#ffffff',
+                    lineHeight: 1.25,
+                    marginBottom: '0.4rem',
+                  }}
+                >
+                  {activeSpec.metric}
+                </div>
 
-            {/* Detail sentence */}
-            <p
-              style={{
-                fontSize: '0.84rem',
-                color: 'rgba(255, 255, 255, 0.75)',
-                lineHeight: 1.6,
-                margin: '0 0 0.75rem 0',
-              }}
-            >
-              {engineeringSpecs[activeIndex].detail}
-            </p>
+                <p
+                  style={{
+                    fontSize: '0.84rem',
+                    color: 'rgba(255, 255, 255, 0.75)',
+                    lineHeight: 1.6,
+                    margin: '0 0 0.75rem 0',
+                  }}
+                >
+                  {activeSpec.detail}
+                </p>
 
-            {/* Badge */}
-            <div
-              style={{
-                display: 'inline-block',
-                fontSize: '0.72rem',
-                color: '#d4b86a',
-                background: 'rgba(212, 184, 106, 0.12)',
-                padding: '0.25rem 0.75rem',
-                borderRadius: '100px',
-                border: '1px solid rgba(212, 184, 106, 0.3)',
-                fontWeight: 600,
-                letterSpacing: '0.03em',
-              }}
-            >
-              ✓ {engineeringSpecs[activeIndex].badge}
-            </div>
+                <div
+                  style={{
+                    display: 'inline-block',
+                    fontSize: '0.72rem',
+                    color: '#d4b86a',
+                    background: 'rgba(212, 184, 106, 0.12)',
+                    padding: '0.25rem 0.75rem',
+                    borderRadius: '100px',
+                    border: '1px solid rgba(212, 184, 106, 0.3)',
+                    fontWeight: 600,
+                    letterSpacing: '0.03em',
+                  }}
+                >
+                  ✓ {activeSpec.badge}
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
 
-        {/* ─── Scroll Progress Bar at top of full-screen view ─── */}
+        {/* Scroll Progress Bar at top of full-screen view */}
         <div
           style={{
             position: 'absolute',
@@ -1369,11 +1498,11 @@ export default function Story3D() {
           }}
         >
           <div
+            ref={progressBarRef}
             style={{
               height: '100%',
-              width: `${(scrollProgress * 100).toFixed(1)}%`,
+              width: '0%',
               background: 'linear-gradient(90deg, #d4b86a, #f3e5ab)',
-              transition: 'width 0.1s linear',
             }}
           />
         </div>

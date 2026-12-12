@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Mail, Phone, MapPin, Send, CreditCard, Banknote, Smartphone, ArrowDown, Building, Layers, Box, CheckCircle2, RotateCcw } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, CreditCard, Banknote, Smartphone, Building, Layers, Box, CheckCircle2, RotateCcw } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -92,12 +92,12 @@ export default function Contact() {
   return (
     <div style={{ background: '#050505', color: '#ffffff' }}>
       {/* ─── Hero Section: Dedicated Contact & Quotation Experience ─── */}
-      <section style={{
+      <section className="hero-section" style={{
         minHeight: '85vh',
         display: 'flex',
         alignItems: 'center',
         position: 'relative',
-        paddingTop: '90px',
+        paddingTop: '96px',
         paddingBottom: '4rem',
         overflow: 'hidden',
         background: '#050505',
@@ -106,9 +106,9 @@ export default function Contact() {
         <div style={{
           position: 'absolute',
           inset: 0,
-          backgroundImage: 'url(/images/luxury_facade_window.jpg)',
+          backgroundImage: 'url(/images/G3_luxury.png)',
           backgroundSize: 'cover',
-          backgroundPosition: 'center right',
+          backgroundPosition: 'center center',
           zIndex: 0,
         }} />
 
@@ -171,33 +171,26 @@ export default function Contact() {
 
             <motion.div {...fadeUp(0.3)} style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
               <a
-                href="#contact-form-section"
-                className="btn-primary"
-                style={{ padding: '0.85rem 1.8rem', fontSize: '0.95rem', borderRadius: '6px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '0.5rem', textDecoration: 'none' }}
-              >
-                Request a Free Quote <ArrowDown size={16} />
-              </a>
-              <a
                 href="tel:+233245637049"
-                className="btn-outline"
-                style={{ padding: '0.85rem 1.6rem', gap: '0.6rem', fontSize: '0.95rem', borderRadius: '6px', background: 'rgba(15,15,20,0.6)', backdropFilter: 'blur(10px)', display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
+                className="btn-primary"
+                style={{ padding: '0.85rem 1.8rem', gap: '0.6rem', fontSize: '0.95rem', borderRadius: '6px', fontWeight: 600, display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
               >
-                <Phone size={16} color="#d4b86a" /> 024 563 7049
+                <Phone size={16} /> 024 563 7049
               </a>
               <a
                 href="https://wa.me/233271058741"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-outline"
-                style={{ padding: '0.85rem 1.6rem', gap: '0.6rem', fontSize: '0.95rem', borderRadius: '6px', background: 'rgba(15,15,20,0.6)', backdropFilter: 'blur(10px)', display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
+                style={{ padding: '0.85rem 1.6rem', gap: '0.6rem', fontSize: '0.95rem', borderRadius: '6px', background: 'rgba(15,15,18,0.6)', backdropFilter: 'blur(10px)', display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
               >
-                <Smartphone size={16} color="#25D366" /> WhatsApp Us
+                <Smartphone size={16} color="#d4b86a" /> WhatsApp Us
               </a>
             </motion.div>
           </div>
 
           {/* Right Column: Interactive Quick-Select Service Cards */}
-          <div style={{
+          <div className="contact-cards-wrapper" style={{
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'center',
@@ -217,8 +210,8 @@ export default function Contact() {
                 background: selectedService === 'Structural Glazing' ? 'rgba(212,184,106,0.12)' : 'rgba(255, 255, 255, 0.03)',
                 backdropFilter: 'blur(25px)',
                 WebkitBackdropFilter: 'blur(25px)',
-                border: '1px solid',
-                borderColor: selectedService === 'Structural Glazing' ? '#d4b86a' : 'rgba(255, 255, 255, 0.08)',
+                border: '1.5px solid',
+                borderColor: selectedService === 'Structural Glazing' ? '#e8d48b' : 'rgba(212, 184, 106, 0.52)',
                 boxShadow: '0 20px 45px rgba(0,0,0,0.6)',
                 cursor: 'pointer',
                 transition: 'all 0.3s ease',
@@ -229,7 +222,7 @@ export default function Contact() {
                 <div style={{ width: '38px', height: '38px', background: 'rgba(212, 184, 106, 0.12)', color: '#d4b86a', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Building size={20} />
                 </div>
-                <span style={{ fontSize: '0.72rem', color: '#d4b86a', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Select & Quote →</span>
+                <span style={{ fontSize: '0.72rem', color: '#d4b86a', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Select Service →</span>
               </div>
               <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', color: '#ffffff', marginBottom: '0.35rem', fontWeight: 700 }}>Structural Glazing</h3>
               <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '0.84rem', lineHeight: 1.5, margin: 0 }}>Curtain walls, frameless systems and architectural facades.</p>
@@ -248,8 +241,8 @@ export default function Contact() {
                 background: selectedService === 'Doors & Windows' ? 'rgba(212,184,106,0.12)' : 'rgba(255, 255, 255, 0.03)',
                 backdropFilter: 'blur(25px)',
                 WebkitBackdropFilter: 'blur(25px)',
-                border: '1px solid',
-                borderColor: selectedService === 'Doors & Windows' ? '#d4b86a' : 'rgba(255, 255, 255, 0.08)',
+                border: '1.5px solid',
+                borderColor: selectedService === 'Doors & Windows' ? '#e8d48b' : 'rgba(212, 184, 106, 0.52)',
                 boxShadow: '0 20px 45px rgba(0,0,0,0.6)',
                 marginRight: 'clamp(2.5rem, 5vw, 4.5rem)',
                 cursor: 'pointer',
@@ -261,7 +254,7 @@ export default function Contact() {
                 <div style={{ width: '38px', height: '38px', background: 'rgba(212, 184, 106, 0.12)', color: '#d4b86a', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Layers size={20} />
                 </div>
-                <span style={{ fontSize: '0.72rem', color: '#d4b86a', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Select & Quote →</span>
+                <span style={{ fontSize: '0.72rem', color: '#d4b86a', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Select Service →</span>
               </div>
               <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', color: '#ffffff', marginBottom: '0.35rem', fontWeight: 700 }}>Doors & Windows</h3>
               <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '0.84rem', lineHeight: 1.5, margin: 0 }}>Sliding, casement, hinge, louver, and French systems.</p>
@@ -280,8 +273,8 @@ export default function Contact() {
                 background: selectedService === 'Specialty Works' ? 'rgba(212,184,106,0.12)' : 'rgba(255, 255, 255, 0.03)',
                 backdropFilter: 'blur(25px)',
                 WebkitBackdropFilter: 'blur(25px)',
-                border: '1px solid',
-                borderColor: selectedService === 'Specialty Works' ? '#d4b86a' : 'rgba(255, 255, 255, 0.08)',
+                border: '1.5px solid',
+                borderColor: selectedService === 'Specialty Works' ? '#e8d48b' : 'rgba(212, 184, 106, 0.52)',
                 boxShadow: '0 20px 45px rgba(0,0,0,0.6)',
                 cursor: 'pointer',
                 transition: 'all 0.3s ease',
@@ -292,7 +285,7 @@ export default function Contact() {
                 <div style={{ width: '38px', height: '38px', background: 'rgba(212, 184, 106, 0.12)', color: '#d4b86a', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Box size={20} />
                 </div>
-                <span style={{ fontSize: '0.72rem', color: '#d4b86a', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Select & Quote →</span>
+                <span style={{ fontSize: '0.72rem', color: '#d4b86a', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Select Service →</span>
               </div>
               <h3 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.2rem', color: '#ffffff', marginBottom: '0.35rem', fontWeight: 700 }}>Specialty Works</h3>
               <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '0.84rem', lineHeight: 1.5, margin: 0 }}>Handrails, pulpits, showcases and custom fabrication.</p>
@@ -302,7 +295,7 @@ export default function Contact() {
       </section>
 
       {/* ─── Main Form & Information Section ─── */}
-      <section id="contact-form-section" className="section-padding" style={{ paddingTop: '5rem', paddingBottom: '7rem', position: 'relative', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+      <section id="contact-form-section" className="section-padding" style={{ paddingTop: '5rem', paddingBottom: '7rem', position: 'relative', borderTop: '1px solid rgba(212,184,106,0.3)' }}>
         <div className="container">
           <div style={{ textAlign: 'center', marginBottom: '3.5rem' }}>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.78rem', letterSpacing: '0.15em', color: '#d4b86a', textTransform: 'uppercase', fontWeight: 700, marginBottom: '0.8rem' }}>
@@ -316,11 +309,11 @@ export default function Contact() {
             </p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.25fr', gap: '3rem' }}>
+          <div className="contact-main-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1.25fr', gap: '3rem' }}>
             {/* Left Column: Direct Info & Methods */}
             <motion.div {...fadeUp(0)}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', marginBottom: '2.5rem' }}>
-                <ContactInfo icon={<MapPin size={20} />} label="Service Area" text="Serving all 16 regions in Ghana" />
+                <ContactInfo icon={<MapPin size={20} />} label="Location & Service Area" text="Kasoa Jei-River, Ghana • Serving all 16 regions" />
                 <ContactInfo icon={<Phone size={20} />} label="Direct Call" text="024 563 7049" href="tel:+233245637049" />
                 <ContactInfo icon={<Smartphone size={20} />} label="WhatsApp Inquiry" text="027 105 8741" href="https://wa.me/233271058741" />
                 <ContactInfo icon={<Mail size={20} />} label="Official Email" text="sales@dcaluminumventures.com" href="mailto:sales@dcaluminumventures.com" />
@@ -346,16 +339,17 @@ export default function Contact() {
 
             {/* Right Column: Quote & Contact Form */}
             <motion.div
+              className="contact-form-card"
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.7, delay: 0.2 }}
               style={{
                 padding: '2.5rem',
                 borderRadius: 'var(--radius-xl)',
-                background: 'rgba(12, 12, 18, 0.94)',
+                background: 'rgba(10, 10, 12, 0.94)',
                 backdropFilter: 'blur(30px)',
                 WebkitBackdropFilter: 'blur(30px)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                border: '1.5px solid rgba(212, 184, 106, 0.58)',
                 position: 'relative',
                 overflow: 'hidden'
               }}
@@ -421,9 +415,6 @@ export default function Contact() {
                       className="btn-primary"
                       style={{
                         padding: '0.95rem 1.5rem',
-                        background: '#25D366',
-                        borderColor: '#25D366',
-                        color: '#ffffff',
                         fontWeight: 700,
                         fontSize: '0.92rem',
                         display: 'flex',
@@ -431,10 +422,10 @@ export default function Contact() {
                         justifyContent: 'center',
                         gap: '0.6rem',
                         textDecoration: 'none',
-                        boxShadow: '0 6px 20px rgba(37, 211, 102, 0.35)'
+                        boxShadow: '0 6px 20px rgba(212, 184, 106, 0.35)'
                       }}
                     >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="#050505"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
                       Send via WhatsApp Now
                     </a>
 
@@ -465,7 +456,7 @@ export default function Contact() {
                   </p>
 
                   <form style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }} onSubmit={handleSubmit}>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                    <div className="form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                       <FormField
                         label="First Name"
                         placeholder="Charles"
@@ -488,7 +479,7 @@ export default function Contact() {
                       />
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                    <div className="form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                       <FormField
                         label="Phone Number"
                         type="tel"

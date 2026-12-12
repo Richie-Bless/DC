@@ -94,7 +94,7 @@ export default function Navbar() {
       right: 0,
       zIndex: 100,
       padding: scrolled ? '0.5rem 0' : '0.85rem 0',
-      background: scrolled ? 'rgba(6, 6, 11, 0.92)' : 'transparent',
+      background: scrolled ? 'rgba(5, 5, 5, 0.92)' : 'transparent',
       backdropFilter: scrolled ? 'blur(20px)' : 'none',
       WebkitBackdropFilter: scrolled ? 'blur(20px)' : 'none',
       borderBottom: scrolled ? '1px solid var(--color-border)' : '1px solid transparent',
@@ -108,8 +108,9 @@ export default function Navbar() {
           <img
             src="/images/logo.png"
             alt="DC Aluminum Ventures Logo"
+            className="navbar-logo"
             style={{
-              height: scrolled ? '72px' : '92px',
+              height: scrolled ? '56px' : '74px',
               width: 'auto',
               transition: 'height 0.3s ease',
               filter: 'drop-shadow(0 2px 8px rgba(0,0,0,0.5))'
@@ -189,22 +190,25 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* Mobile Nav Drawer */}
+      {/* Mobile & Tablet Nav Drawer */}
       {mobileOpen && (
         <div style={{
           position: 'fixed',
-          top: '70px',
+          top: scrolled ? '64px' : '74px',
           left: 0,
           right: 0,
-          background: 'rgba(6, 6, 11, 0.96)',
+          maxHeight: 'calc(100vh - 74px)',
+          overflowY: 'auto',
+          zIndex: 99,
+          background: 'rgba(5, 5, 5, 0.97)',
           backdropFilter: 'blur(20px)',
           WebkitBackdropFilter: 'blur(20px)',
           borderBottom: '1px solid var(--color-border)',
           padding: '1.5rem 2rem 2rem',
           display: 'flex',
           flexDirection: 'column',
-          gap: '1rem',
-          boxShadow: '0 10px 30px rgba(0,0,0,0.8)'
+          gap: '0.75rem',
+          boxShadow: '0 10px 30px rgba(0,0,0,0.85)'
         }}>
           {navLinks.map(link => {
             const active = isLinkActive(link.to);

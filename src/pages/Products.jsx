@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, Eye, X, Check, ArrowRight, Sparkles } from 'lucide-react';
+import { ChevronRight, X, Check, ArrowRight, Sparkles } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 
@@ -221,22 +221,22 @@ export default function Products() {
     : products.filter(p => p.category === activeCategory);
 
   return (
-    <div style={{ paddingTop: '6rem' }}>
+    <div style={{ background: '#050505', color: '#ffffff' }}>
       {/* Hero Banner with Authentic High-Impact Project Visual */}
-      <section style={{
+      <section className="hero-section" style={{
         position: 'relative',
-        minHeight: '45vh',
+        minHeight: '52vh',
         display: 'flex',
         alignItems: 'center',
-        padding: '6.5rem 0 4.5rem',
+        padding: '8.5rem 0 4.5rem',
         overflow: 'hidden'
       }}>
         <div style={{
           position: 'absolute', inset: 0,
-          backgroundImage: 'url(/images/luxury_facade_window.jpg)',
+          backgroundImage: 'url(/images/Hero_luxury.png)',
           backgroundSize: 'cover',
-          backgroundPosition: 'center 40%',
-          filter: 'brightness(0.22)',
+          backgroundPosition: 'center center',
+          filter: 'brightness(0.28)',
           zIndex: -2
         }} />
         <div style={{
@@ -265,18 +265,18 @@ export default function Products() {
       </section>
 
       {/* Category Tabs */}
-      <section id="category-tabs" style={{
+      <section id="category-tabs" className="sticky-tabs-bar" style={{
         position: 'sticky',
-        top: '70px',
+        top: '72px',
         zIndex: 50,
         background: 'rgba(5,5,5,0.92)',
         backdropFilter: 'blur(20px)',
         WebkitBackdropFilter: 'blur(20px)',
-        borderBottom: '1px solid rgba(255,255,255,0.08)',
+        borderBottom: '1px solid rgba(212,184,106,0.28)',
         padding: '1rem 0',
       }}>
         <div className="container">
-          <div style={{ display: 'flex', gap: '0.6rem', overflowX: 'auto', paddingBottom: '0.25rem' }}>
+          <div className="sticky-tabs-scroll" style={{ display: 'flex', gap: '0.6rem', overflowX: 'auto', paddingBottom: '0.25rem' }}>
             {categories.map(cat => {
               const isActive = activeCategory === cat;
               const count = cat === 'All' ? products.length : products.filter(p => p.category === cat).length;
@@ -347,7 +347,7 @@ export default function Products() {
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
-                    border: '1px solid rgba(255,255,255,0.08)',
+                    border: '1.5px solid rgba(212, 184, 106, 0.55)',
                     boxShadow: '0 10px 30px rgba(0,0,0,0.4)'
                   }}
                 >
@@ -421,22 +421,6 @@ export default function Products() {
                             {p.badge}
                           </div>
                         )}
-
-                        {/* Click to Enlarge Floating Hint */}
-                        <div style={{
-                          position: 'absolute', bottom: '0.75rem', right: '0.85rem',
-                          display: 'flex', alignItems: 'center', gap: '0.35rem',
-                          padding: '0.3rem 0.65rem',
-                          borderRadius: '6px',
-                          background: 'rgba(0,0,0,0.65)',
-                          backdropFilter: 'blur(8px)',
-                          border: '1px solid rgba(255,255,255,0.15)',
-                          fontSize: '0.72rem',
-                          color: 'rgba(255,255,255,0.85)',
-                          fontWeight: 500,
-                        }}>
-                          <Eye size={13} color="#d4b86a" /> Enlarge
-                        </div>
                       </div>
                     </div>
 
@@ -504,43 +488,23 @@ export default function Products() {
                     padding: '0.75rem 1.75rem 1.5rem',
                     display: 'flex',
                     alignItems: 'center',
-                    justifyContent: 'space-between',
+                    justifyContent: 'flex-end',
                     borderTop: '1px solid rgba(255,255,255,0.06)'
                   }}>
                     <button
                       onClick={() => setPreviewProduct(p)}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: 'var(--color-text-secondary)',
-                        fontSize: '0.82rem',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '0.35rem',
-                        transition: 'color 0.2s ease',
-                        padding: 0
-                      }}
-                      onMouseOver={(e) => e.currentTarget.style.color = '#ffffff'}
-                      onMouseOut={(e) => e.currentTarget.style.color = 'var(--color-text-secondary)'}
-                    >
-                      <Eye size={14} color="#d4b86a" /> View Photo
-                    </button>
-
-                    <Link
-                      to={`/contact?service=${encodeURIComponent(p.category)}&product=${encodeURIComponent(p.name)}#contact-form-section`}
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: '0.4rem',
                         background: 'rgba(212,184,106,0.1)',
                         border: '1px solid rgba(212,184,106,0.3)',
-                        padding: '0.45rem 1rem',
+                        padding: '0.45rem 1.15rem',
                         borderRadius: '100px',
                         color: '#d4b86a',
                         fontWeight: 600,
                         fontSize: '0.85rem',
+                        cursor: 'pointer',
                         transition: 'all 0.25s ease'
                       }}
                       onMouseOver={(e) => {
@@ -554,8 +518,8 @@ export default function Products() {
                         e.currentTarget.style.borderColor = 'rgba(212,184,106,0.3)';
                       }}
                     >
-                      Get a Quote <ChevronRight size={15} />
-                    </Link>
+                      View Details <ChevronRight size={15} />
+                    </button>
                   </div>
                 </motion.div>
               ))}
@@ -599,7 +563,7 @@ export default function Products() {
               onClick={(e) => e.stopPropagation()}
               style={{
                 background: '#0c0c0c',
-                border: '1px solid rgba(212,184,106,0.3)',
+                border: '1.5px solid rgba(212,184,106,0.58)',
                 borderRadius: '16px',
                 maxWidth: '900px',
                 width: '100%',
@@ -712,7 +676,7 @@ export default function Products() {
                       padding: '0.65rem 0.85rem',
                       borderRadius: '8px',
                       background: 'rgba(255,255,255,0.03)',
-                      border: '1px solid rgba(255,255,255,0.06)',
+                      border: '1px solid rgba(212, 184, 106, 0.42)',
                       fontSize: '0.85rem',
                       color: 'rgba(255,255,255,0.85)'
                     }}>
@@ -724,21 +688,6 @@ export default function Products() {
 
                 {/* Actions */}
                 <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                  <button
-                    onClick={() => setPreviewProduct(null)}
-                    style={{
-                      padding: '0.75rem 1.5rem',
-                      borderRadius: '8px',
-                      background: 'rgba(255,255,255,0.06)',
-                      border: '1px solid rgba(255,255,255,0.12)',
-                      color: '#ffffff',
-                      fontSize: '0.9rem',
-                      fontWeight: 600,
-                      cursor: 'pointer'
-                    }}
-                  >
-                    Close Preview
-                  </button>
                   <Link
                     to={`/contact?service=${encodeURIComponent(previewProduct.category)}&product=${encodeURIComponent(previewProduct.name)}#contact-form-section`}
                     className="btn-primary"

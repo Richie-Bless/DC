@@ -9,9 +9,9 @@ export default function ProductCard({ icon, title, description, index = 0 }) {
       viewport={{ once: true, margin: '-50px' }}
       whileHover={{
         y: -4,
-        borderColor: 'rgba(212, 184, 106, 0.3)',
+        borderColor: 'rgba(232, 212, 139, 0.85)',
         background: 'rgba(255, 255, 255, 0.04)',
-        boxShadow: '0 12px 30px rgba(0,0,0,0.5)'
+        boxShadow: '0 12px 30px rgba(0,0,0,0.5), 0 0 24px rgba(212, 184, 106, 0.18)'
       }}
       className="glass-panel"
       style={{
@@ -20,7 +20,7 @@ export default function ProductCard({ icon, title, description, index = 0 }) {
         padding: '1.5rem',
         borderRadius: '8px',
         background: 'rgba(255, 255, 255, 0.02)',
-        border: '1px solid rgba(255, 255, 255, 0.05)',
+        border: '1.5px solid rgba(212, 184, 106, 0.52)',
         transition: 'all 0.25s ease',
       }}
     >

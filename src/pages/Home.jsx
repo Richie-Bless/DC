@@ -40,12 +40,13 @@ export default function Home() {
   return (
     <div style={{ background: '#050505', color: '#ffffff' }}>
       {/* ═══════ HERO ═══════ */}
-      <section style={{
+      <section className="hero-section" style={{
         minHeight: '100vh',
         display: 'flex',
         alignItems: 'center',
         position: 'relative',
-        paddingTop: '80px',
+        paddingTop: '96px',
+        paddingBottom: '4rem',
         overflow: 'hidden',
         background: '#050505',
       }}>
@@ -145,7 +146,7 @@ export default function Home() {
                 background: 'rgba(255, 255, 255, 0.03)',
                 backdropFilter: 'blur(25px)',
                 WebkitBackdropFilter: 'blur(25px)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1.5px solid rgba(212, 184, 106, 0.55)',
                 boxShadow: '0 20px 45px rgba(0,0,0,0.6)',
                 transition: 'border-color 0.3s ease',
               }}
@@ -175,7 +176,7 @@ export default function Home() {
                 background: 'rgba(255, 255, 255, 0.03)',
                 backdropFilter: 'blur(25px)',
                 WebkitBackdropFilter: 'blur(25px)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1.5px solid rgba(212, 184, 106, 0.55)',
                 boxShadow: '0 20px 45px rgba(0,0,0,0.6)',
                 transition: 'border-color 0.3s ease',
               }}
@@ -205,7 +206,7 @@ export default function Home() {
                 background: 'rgba(255, 255, 255, 0.03)',
                 backdropFilter: 'blur(25px)',
                 WebkitBackdropFilter: 'blur(25px)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                border: '1.5px solid rgba(212, 184, 106, 0.55)',
                 boxShadow: '0 20px 45px rgba(0,0,0,0.6)',
                 transition: 'border-color 0.3s ease',
               }}
@@ -240,9 +241,9 @@ export default function Home() {
       <Story3D />
 
       {/* ═══════ SERVICES NAV TABS ═══════ */}
-      <div id="services" style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', position: 'sticky', top: '70px', background: 'rgba(5,5,5,0.92)', backdropFilter: 'blur(15px)', zIndex: 50 }}>
+      <div id="services" className="sticky-tabs-bar" style={{ borderBottom: '1px solid rgba(212,184,106,0.2)', position: 'sticky', top: '72px', background: 'rgba(5,5,5,0.92)', backdropFilter: 'blur(15px)', zIndex: 50 }}>
         <div className="container">
-          <div style={{ display: 'flex', gap: '0.6rem', padding: '1rem 0', overflowX: 'auto' }}>
+          <div className="sticky-tabs-scroll" style={{ display: 'flex', gap: '0.6rem', padding: '1rem 0', overflowX: 'auto' }}>
             {[
               { id: 'all', label: 'All Services' },
               { id: 'doors-windows', label: 'Doors & Windows' },
@@ -347,12 +348,12 @@ export default function Home() {
       )}
 
       {/* ═══════ OUR STORY ═══════ */}
-      <section id="our-story" style={{ padding: '8rem 0', background: '#0a0a0a', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+      <section id="our-story" className="section-padding" style={{ background: '#0a0a0a', borderTop: '1px solid rgba(212,184,106,0.2)' }}>
         <div className="container">
-          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '5rem', alignItems: 'center' }}>
+          <div className="story-split-grid" style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '5rem', alignItems: 'center' }}>
             
             {/* Left: Overlapping Images in Architectural Golden Frames */}
-            <div style={{ position: 'relative', height: '600px' }}>
+            <div className="story-images-container" style={{ position: 'relative', height: '600px' }}>
               <div className="golden-frame-wrapper" style={{
                 position: 'absolute',
                 top: 0, left: 0,
@@ -471,10 +472,9 @@ export default function Home() {
       </section>
 
       {/* ═══════ CERTIFIED BRAND PROFILES & PARTNERS ═══════ */}
-      <section id="brands" style={{
-        padding: '7rem 0',
-        background: '#07070a',
-        borderTop: '1px solid rgba(255,255,255,0.06)',
+      <section id="brands" className="section-padding" style={{
+        background: '#050505',
+        borderTop: '1px solid rgba(212,184,106,0.2)',
         position: 'relative',
         overflow: 'hidden'
       }}>
@@ -529,7 +529,7 @@ export default function Home() {
                   padding: '2rem 1.8rem',
                   borderRadius: '16px',
                   background: 'rgba(255,255,255,0.025)',
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  border: '1.5px solid rgba(212,184,106,0.52)',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
@@ -584,7 +584,7 @@ export default function Home() {
             padding: '2.5rem',
             borderRadius: '20px',
             background: 'linear-gradient(135deg, rgba(212,184,106,0.08) 0%, rgba(255,255,255,0.02) 100%)',
-            border: '1px solid rgba(212,184,106,0.2)',
+            border: '1.5px solid rgba(212,184,106,0.58)',
           }}>
             <h4 style={{ fontFamily: 'var(--font-heading)', fontSize: '1.25rem', color: '#ffffff', marginBottom: '0.5rem' }}>
               Require a Custom Brand Specification?
@@ -599,52 +599,61 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ═══════ CTA (Final Page Section) ═══════ */}
-      <section style={{
+      {/* ═══════ CTA (Final Page Section - Symmetrically Aligned Gold Container) ═══════ */}
+      <section className="section-padding" style={{
         position: 'relative',
-        padding: '9rem 0',
-        borderTop: '1px solid rgba(255,255,255,0.08)',
-        backgroundImage: 'url(/images/luxury_facade_window.jpg)',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
+        padding: '7rem 0 8rem',
+        background: '#050505',
+        borderTop: '1px solid rgba(212,184,106,0.3)',
         overflow: 'hidden',
       }}>
-        {/* Dark luxury vignette overlay matching Image 1 */}
-        <div style={{
-          position: 'absolute', inset: 0,
-          background: 'radial-gradient(ellipse at center, rgba(5,5,5,0.72) 0%, rgba(5,5,5,0.92) 80%, #050505 100%)'
-        }} />
-        
-        <div className="container" style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
-          <h2 style={{
-            fontFamily: 'var(--font-heading)',
-            fontSize: 'clamp(2.5rem, 5vw, 3.5rem)',
-            color: '#ffffff',
-            maxWidth: '800px',
-            margin: '0 auto 1.5rem',
-            lineHeight: 1.1
+        <div className="container">
+          <div style={{
+            position: 'relative',
+            width: '100%',
+            margin: '0 auto',
+            borderRadius: '24px',
+            border: '1.5px solid rgba(212,184,106,0.62)',
+            padding: 'clamp(3rem, 5vw, 4.75rem) clamp(1.5rem, 4vw, 3.5rem)',
+            textAlign: 'center',
+            overflow: 'hidden',
+            background: 'linear-gradient(135deg, rgba(212,184,106,0.08) 0%, rgba(12,12,14,0.96) 45%, rgba(5,5,5,0.98) 100%)',
+            boxShadow: '0 24px 55px rgba(0,0,0,0.65), 0 0 32px rgba(212,184,106,0.1)',
           }}>
-            Ready to transform your space with <span style={{ color: '#d4b86a' }}>premium aluminum?</span>
-          </h2>
-          
-          <p style={{
-            color: '#c0c0c0',
-            fontSize: '1.15rem',
-            lineHeight: 1.6,
-            maxWidth: '650px',
-            margin: '0 auto 3rem'
-          }}>
-            We don't just install aluminum — we install confidence. Every frame we craft carries a promise of durability, beauty, and precision that stands the test of time.
-          </p>
-          
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-            <Link to="/contact#contact-form-section" className="btn-primary" style={{ padding: '0.9rem 2.5rem' }}>
-              Get a Free Quote <ArrowRight size={16} />
-            </Link>
-            <a href="https://wa.me/233271058741" target="_blank" rel="noopener noreferrer" className="btn-outline" style={{ padding: '0.9rem 2.5rem', background: 'rgba(255,255,255,0.03)' }}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="#d4b86a"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-              Chat on WhatsApp
-            </a>
+            <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <h2 style={{
+                fontFamily: 'var(--font-heading)',
+                fontSize: 'clamp(2.1rem, 4.2vw, 3.3rem)',
+                color: '#ffffff',
+                maxWidth: '780px',
+                margin: '0 auto 1.35rem',
+                lineHeight: 1.12,
+                textAlign: 'center',
+              }}>
+                Ready to transform your space with <span style={{ color: '#d4b86a' }}>premium aluminum?</span>
+              </h2>
+
+              <p style={{
+                color: '#d4d4d4',
+                fontSize: '1.08rem',
+                lineHeight: 1.65,
+                maxWidth: '640px',
+                margin: '0 auto 2.5rem',
+                textAlign: 'center',
+              }}>
+                We don't just install aluminum — we install confidence. Every frame we craft carries a promise of durability, beauty, and precision that stands the test of time.
+              </p>
+
+              <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', width: '100%' }}>
+                <Link to="/contact#contact-form-section" className="btn-primary" style={{ padding: '0.9rem 2.4rem' }}>
+                  Get a Free Quote <ArrowRight size={16} />
+                </Link>
+                <a href="https://wa.me/233271058741" target="_blank" rel="noopener noreferrer" className="btn-outline" style={{ padding: '0.9rem 2.4rem', background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(212,184,106,0.55)' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="#d4b86a"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                  Chat on WhatsApp
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </section>

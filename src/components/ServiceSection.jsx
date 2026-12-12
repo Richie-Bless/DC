@@ -11,9 +11,9 @@ export default function ServiceSection({
   reverse = false 
 }) {
   return (
-    <section id={id} style={{ 
+    <section id={id} className="section-padding" style={{ 
       padding: '5rem 0',
-      borderTop: '1px solid rgba(255,255,255,0.05)'
+      borderTop: '1px solid rgba(212, 184, 106, 0.32)'
     }}>
       <div className="container">
         <div className="responsive-split-grid">
